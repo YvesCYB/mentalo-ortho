@@ -967,7 +967,7 @@ function renderProfiles(){
   }).join('');
   $('#scr-profiles').innerHTML=
     '<div class="logo">Ment<span class="zap" style="color:var(--blue)">é</span>lo</div>'+
-    '<div class="logo-sub">Le duel de l'orthographe</div>'+cards+
+    '<div class="logo-sub">Le duel de l\'orthographe</div>'+cards+
     '<button class="btn ghost" id="goparent" style="margin-top:14px">👨‍👧‍👦 Espace parent</button>';
   $$('.pcard').forEach(c=>c.addEventListener('click',()=>{Snd.init();App.pid=c.dataset.p;renderHome();}));
   $('#goparent').addEventListener('click',()=>renderPin());
