@@ -487,6 +487,79 @@ const BANKS={
     [2,"On ___ a dit la vérité.",0],
     [2,"Elles prêtent ___ jeux aux voisins.",1],
     [2,"Les parents félicitent ___ enfants.",1]
+  ]},
+  infer:{words:["é","er"],items:[
+    [0,"J'ai jou___ au foot avec mes copains.",0],
+    [0,"Je sais jou___ de la guitare.",1],
+    [0,"Il a mang___ une pomme.",0],
+    [0,"Elle veut mang___ une glace.",1],
+    [0,"Nous avons regard___ un film hier soir.",0],
+    [0,"Tu vas regard___ le match ce soir.",1],
+    [0,"Papa a lav___ la voiture.",0],
+    [0,"Il faut lav___ la salade avant de la manger.",1],
+    [0,"Benjamin a gagn___ la partie.",0],
+    [0,"Naël espère gagn___ le tournoi.",1],
+    [0,"On a écout___ de la musique.",0],
+    [0,"J'aime écout___ de la musique le soir.",1],
+    [1,"Le professeur a expliqu___ la leçon.",0],
+    [1,"Peux-tu m'expliqu___ cet exercice ?",1],
+    [1,"Il a travaill___ tout le week-end.",0],
+    [1,"Sans travaill___, on ne progresse pas.",1],
+    [1,"Vous devez termin___ vos devoirs avant de sortir.",1],
+    [1,"Il a termin___ son assiette.",0],
+    [1,"Le boulanger vient de ferm___ sa boutique.",1],
+    [1,"Il a oubli___ son cahier à la maison.",0],
+    [1,"N'oublie pas de rang___ ta chambre.",1],
+    [1,"Maman a prépar___ un gâteau au chocolat.",0],
+    [1,"Je peux t'aid___ si tu veux.",1],
+    [1,"Il ne faut pas trich___ pendant le contrôle.",1],
+    [1,"Quelqu'un a trich___ au jeu.",0],
+    [2,"Après avoir dîn___, nous avons débarrassé la table.",0],
+    [2,"Avant de dîn___, lave-toi les mains.",1],
+    [2,"Le film que j'ai regard___ était passionnant.",0],
+    [2,"Pour progress___, il faut s'entraîner chaque jour.",1],
+    [2,"Il pense avoir trouv___ la solution.",0],
+    [2,"Elle semble hésit___ entre deux réponses.",1],
+    [2,"Une fois le travail termin___, tu pourras jouer.",0],
+    [2,"Laisse-le termin___ sa phrase.",1],
+    [2,"J'ai entendu les oiseaux chant___ ce matin.",1],
+    [2,"Les oiseaux ont chant___ toute la matinée.",0],
+    [2,"Tu n'aurais pas dû te moqu___ de lui.",1],
+    [2,"Je suis capable de gagn___ ce match.",1]
+  ]},
+  accord:{words:["é","ée","és","ées"],items:[
+    [0,"Le magasin est ferm___.",0],
+    [0,"La porte est ferm___.",1],
+    [0,"Les volets sont ferm___.",2],
+    [0,"Les fenêtres sont ferm___.",3],
+    [0,"Mon frère est fatigu___.",0],
+    [0,"Ma sœur est fatigu___.",1],
+    [0,"Les joueurs sont épuis___.",2],
+    [0,"Les filles sont arriv___ en avance.",3],
+    [0,"Le gâteau est brûl___.",0],
+    [0,"La tarte est brûl___.",1],
+    [1,"Les élèves sont entr___ en classe.",2],
+    [1,"Maman sert une salade bien lav___.",1],
+    [1,"Des devoirs soign___ font plaisir au professeur.",2],
+    [1,"Il ajoute des pommes pel___ et coupées en morceaux.",3],
+    [1,"Le linge repass___ est rangé dans l'armoire.",0],
+    [1,"La voiture répar___ roule de nouveau.",1],
+    [1,"Elles sont rentr___ tard hier soir.",3],
+    [1,"Ils sont mont___ au sommet.",2],
+    [1,"Elle est tomb___ dans l'escalier.",1],
+    [1,"Le colis est arriv___ ce matin.",0],
+    [2,"Fatigu___ par la route, les voyageurs se reposent.",2],
+    [2,"Étonn___, elle n'a rien répondu.",1],
+    [2,"Les résultats, affich___ ce matin, sont excellents.",2],
+    [2,"Les portes sont rest___ ouvertes toute la nuit.",3],
+    [2,"Invit___ à la fête, Benjamin et Naël sont ravis.",2],
+    [2,"La maison, abandonn___ depuis des années, tombe en ruine.",1],
+    [2,"Arriv___ le premier, il a choisi sa place.",0],
+    [2,"Les feuilles mortes, emport___ par le vent, tourbillonnent.",3],
+    [2,"Une fois les devoirs termin___, ils ont joué dehors.",2],
+    [2,"Sa jambe cass___, il ne peut plus courir.",1],
+    [2,"Les tables sont débarrass___.",3],
+    [2,"Le repas est prépar___.",0]
   ]}
 };
 
@@ -501,7 +574,9 @@ const LESSONS={
   tel:"<h2 style=\"margin-top:0\">✨ tel / telle / tels / telles</h2><p style=\"margin:10px 0\">« tel » s'accorde avec le <b>nom auquel il se rapporte</b> : masculin/féminin, singulier/pluriel.</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">un <b style=\"color:var(--green)\">tel</b> courage (masc. sing.)<br>une <b style=\"color:var(--green)\">telle</b> force (fém. sing.)<br>de <b style=\"color:var(--green)\">tels</b> efforts (masc. plur.)<br>de <b style=\"color:var(--green)\">telles</b> idées (fém. plur.)</div>",
   lala:"<h2 style=\"margin-top:0\">📍 la / là / l'a</h2><p style=\"margin:10px 0\"><b>la</b> = article ou pronom (la table, je la vois).<br><b>là</b> = un lieu → pense à « ici ».<br><b>l'a</b> = le/la + avoir → remplaçable par « <b>l'avait</b> ».</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Prends <b style=\"color:var(--green)\">la</b> balle<br>Viens <b style=\"color:var(--green)\">là</b> (= ici)<br>Il <b style=\"color:var(--green)\">l'a</b> vu → il <i>l'avait</i> vu ✔️</div>",
   ouou:"<h2 style=\"margin-top:0\">🗺️ ou / où</h2><p style=\"margin:10px 0\"><b>ou</b> = choix → remplaçable par « <b>ou bien</b> ».<br><b>où</b> (avec accent) = lieu ou moment.</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Thé <b style=\"color:var(--green)\">ou</b> café → thé <i>ou bien</i> café ✔️<br>La ville <b style=\"color:var(--green)\">où</b> je vis (lieu)</div>",
-  leur:"<h2 style=\"margin-top:0\">👨‍👩‍👦 leur / leurs</h2><p style=\"margin:10px 0\">Devant un <b>nom</b> : accord (leur chien, leur<b>s</b> chiens).<br>Devant un <b>verbe</b> : toujours invariable (je <b>leur</b> parle).</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Ils ouvrent <b style=\"color:var(--green)\">leurs</b> cadeaux (plusieurs)<br>Je <b style=\"color:var(--green)\">leur</b> souris (devant le verbe, jamais de s)</div>"
+  leur:"<h2 style=\"margin-top:0\">👨‍👩‍👦 leur / leurs</h2><p style=\"margin:10px 0\">Devant un <b>nom</b> : accord (leur chien, leur<b>s</b> chiens).<br>Devant un <b>verbe</b> : toujours invariable (je <b>leur</b> parle).</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Ils ouvrent <b style=\"color:var(--green)\">leurs</b> cadeaux (plusieurs)<br>Je <b style=\"color:var(--green)\">leur</b> souris (devant le verbe, jamais de s)</div>",
+  infer:"<h2 style=\"margin-top:0\">🎯 jouer ou joué ?</h2><p style=\"margin:10px 0\">Remplace par un verbe du 3e groupe : <b>mordre / mordu</b>.<br>Si « <b>mordre</b> » fonctionne → <b>-er</b> (infinitif).<br>Si « <b>mordu</b> » fonctionne → <b>-é</b> (participe passé).</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">J'ai jou<b style=\"color:var(--green)\">é</b> → j'ai <i>mordu</i> ✔️<br>Je sais jou<b style=\"color:var(--green)\">er</b> → je sais <i>mordre</i> ✔️<br>Après « de », « à », « pour », « sans » → toujours l'infinitif <b>-er</b>.</div>",
+  accord:"<h2 style=\"margin-top:0\">🧩 é, ée, és, ées</h2><p style=\"margin:10px 0\">Employé avec <b>être</b> ou comme <b>adjectif</b>, le participe passé s'accorde avec le nom :<br>masculin <b>é</b> · féminin <b>ée</b> · masc. pluriel <b>és</b> · fém. pluriel <b>ées</b>.</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Mon frère est fatigu<b style=\"color:var(--green)\">é</b><br>Ma sœur est fatigu<b style=\"color:var(--green)\">ée</b><br>Les joueurs sont fatigu<b style=\"color:var(--green)\">és</b><br>Les filles sont fatigu<b style=\"color:var(--green)\">ées</b><br>⚠️ Avec <b>avoir</b> : pas d'accord → Elles ont mang<b>é</b>.</div>"
 };
 
 /* ---------------- Générateur commun ---------------- */
@@ -537,7 +612,11 @@ const SKILLS={
   ouou:{name:"ou / où",emoji:"🗺️",unlock:13,target:6000,color:"#8338ec",
     gen(r,rng){return mkOrtho("ouou",r,rng);}},
   leur:{name:"leur / leurs",emoji:"👨‍👩‍👦",unlock:15,target:7000,color:"#06d6a0",
-    gen(r,rng){return mkOrtho("leur",r,rng);}}
+    gen(r,rng){return mkOrtho("leur",r,rng);}},
+  infer:{name:"jouer ou joué ? (é/er)",emoji:"🎯",unlock:17,target:7000,color:"#e63946",
+    gen(r,rng){return mkOrtho("infer",r,rng);}},
+  accord:{name:"é / ée / és / ées (accord)",emoji:"🧩",unlock:19,target:8000,color:"#118ab2",
+    gen(r,rng){return mkOrtho("accord",r,rng);}}
 };
 const SKILL_IDS=Object.keys(SKILLS);
 function unlockedSkills(p){const lvl=levelOf(p.xp).lvl;return SKILL_IDS.filter(id=>SKILLS[id].unlock<=lvl);}
