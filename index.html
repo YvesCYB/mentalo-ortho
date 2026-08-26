@@ -356,7 +356,7 @@ function tier(r,arr){ // arr = [[maxRating, ...params], ...]
 /* ---------------- Orthographe : banques de phrases ----------------
    Chaque item : [difficulté 0/1/2, phrase avec ___, index du mot correct] */
 const BANKS={
-  aa:{words:["a","à"],items:[
+  aa:{words:["a","à"],exp:{"a":"« a » = le verbe avoir : on peut dire « avait ».","à":"« à » = petit mot invariable : « avait » est impossible."},items:[
     [0,"Il ___ un nouveau vélo.",0],
     [0,"Elle habite ___ Paris.",1],
     [0,"On mange ___ midi.",1],
@@ -371,7 +371,7 @@ const BANKS={
     [2,"Qui ___ pris mon stylo ?",0],
     [2,"Pense ___ prendre tes affaires.",1]
   ]},
-  onont:{words:["on","ont"],items:[
+  onont:{words:["on","ont"],exp:{"on":"« on » = quelqu'un : on peut dire « il ».","ont":"« ont » = le verbe avoir : on peut dire « avaient »."},items:[
     [0,"Ils ___ deux chiens.",1],
     [0,"Ce soir, ___ va au cinéma.",0],
     [0,"Mes amis ___ raison.",1],
@@ -385,7 +385,7 @@ const BANKS={
     [2,"Les joueurs n'___ pas abandonné.",1],
     [2,"Parfois, ___ oublie l'essentiel.",0]
   ]},
-  etest:{words:["et","est"],items:[
+  etest:{words:["et","est"],exp:{"et":"« et » = « et puis » : il relie deux choses.","est":"« est » = le verbe être : on peut dire « était »."},items:[
     [0,"Le chat ___ noir.",1],
     [0,"J'aime le pain ___ le fromage.",0],
     [0,"Il ___ déjà tard.",1],
@@ -399,7 +399,7 @@ const BANKS={
     [2,"Tout ___ bien qui finit bien.",1],
     [2,"Il réfléchit ___ répond calmement.",0]
   ]},
-  sesces:{words:["ses","ces","c'est","s'est"],items:[
+  sesces:{words:["ses","ces","c'est","s'est"],exp:{"ses":"« ses » = les siens : au singulier « son / sa ».","ces":"« ces » montre plusieurs choses : au singulier « ce / cette ».","c'est":"« c'est » = « cela est ».","s'est":"« s'est » = « se » + être : il s'est lavé → se laver."},items:[
     [0,"Il range ___ affaires.",0],
     [0,"Regarde ___ oiseaux là-bas !",1],
     [0,"Bravo, ___ une bonne idée !",2],
@@ -414,7 +414,7 @@ const BANKS={
     [2,"Elle ___ inscrite au club de judo.",3],
     [2,"Benjamin a fêté ___ quatorze ans.",0]
   ]},
-  testes:{words:["tes","t'es"],items:[
+  testes:{words:["tes","t'es"],exp:{"tes":"« tes » = les tiens : au singulier « ton / ta ».","t'es":"« t'es » = « tu es »."},items:[
     [0,"Range ___ affaires !",0],
     [0,"Franchement, ___ le meilleur !",1],
     [0,"Où sont ___ chaussures ?",0],
@@ -427,7 +427,7 @@ const BANKS={
     [2,"Tous ___ amis sont venus.",0],
     [2,"Tu sais que ___ capable de réussir.",1]
   ]},
-  sonsont:{words:["son","sont"],items:[
+  sonsont:{words:["son","sont"],exp:{"son":"« son » = le sien : une possession.","sont":"« sont » = le verbe être : on peut dire « étaient »."},items:[
     [0,"Il prend ___ sac.",0],
     [0,"Ils ___ contents.",1],
     [0,"Elle appelle ___ chien.",0],
@@ -441,7 +441,7 @@ const BANKS={
     [2,"Il a réussi grâce à ___ travail.",0],
     [2,"Elles ___ parties sans bruit.",1]
   ]},
-  tel:{words:["tel","telle","tels","telles"],items:[
+  tel:{words:["tel","telle","tels","telles"],exp:{"tel":"« tel » s'accorde avec le nom : ici masculin singulier.","telle":"« telle » s'accorde avec le nom : ici féminin singulier.","tels":"« tels » s'accorde avec le nom : ici masculin pluriel.","telles":"« telles » s'accorde avec le nom : ici féminin pluriel."},items:[
     [0,"Un ___ courage est rare.",0],
     [0,"Une ___ chance ne se refuse pas.",1],
     [0,"De ___ efforts méritent une récompense.",2],
@@ -455,7 +455,7 @@ const BANKS={
     [2,"De ___ progrès étonnent les professeurs.",2],
     [2,"De ___ occasions ne se représentent jamais.",3]
   ]},
-  lala:{words:["la","là","l'a"],items:[
+  lala:{words:["la","là","l'a"],exp:{"la":"« la » = article ou pronom : devant un nom ou un verbe.","là":"« là » indique un lieu : on peut dire « ici ».","l'a":"« l'a » = « le/la + a » : on peut dire « l'avait »."},items:[
     [0,"Regarde ___ voiture rouge.",0],
     [0,"Pose ton sac ___.",1],
     [0,"Il ___ vue hier au marché.",2],
@@ -466,7 +466,7 @@ const BANKS={
     [2,"C'est ___ que tout a commencé.",1],
     [2,"Cette leçon, il ___ apprise par cœur.",2]
   ]},
-  ouou:{words:["ou","où"],items:[
+  ouou:{words:["ou","où"],exp:{"ou":"« ou » = « ou bien » : un choix.","où":"« où » indique le lieu ou le moment."},items:[
     [0,"Tu veux du thé ___ du café ?",0],
     [0,"Dis-moi ___ tu habites.",1],
     [0,"Fromage ___ dessert ?",0],
@@ -477,7 +477,7 @@ const BANKS={
     [2,"La ville ___ nous allons est très loin.",1],
     [2,"Le moment ___ il faut décider approche.",1]
   ]},
-  leur:{words:["leur","leurs"],items:[
+  leur:{words:["leur","leurs"],exp:{"leur":"Devant un verbe, « leur » est invariable : je leur parle.","leurs":"Devant un nom pluriel, « leurs » s'accorde : leurs cahiers."},items:[
     [0,"Ils aiment ___ chien.",0],
     [0,"Elles rangent ___ affaires.",1],
     [0,"Je ___ donne un conseil.",0],
@@ -488,7 +488,7 @@ const BANKS={
     [2,"Elles prêtent ___ jeux aux voisins.",1],
     [2,"Les parents félicitent ___ enfants.",1]
   ]},
-  infer:{words:["é","er"],items:[
+  infer:{words:["é","er"],exp:{"é":"Participe passé : on peut remplacer par « mordu » (j'ai mordu).","er":"Infinitif : on peut remplacer par « mordre » (je sais mordre)."},items:[
     [0,"J'ai jou___ au foot avec mes copains.",0],
     [0,"Je sais jou___ de la guitare.",1],
     [0,"Il a mang___ une pomme.",0],
@@ -527,7 +527,7 @@ const BANKS={
     [2,"Tu n'aurais pas dû te moqu___ de lui.",1],
     [2,"Je suis capable de gagn___ ce match.",1]
   ]},
-  accord:{words:["é","ée","és","ées"],items:[
+  accord:{words:["é","ée","és","ées"],exp:{"é":"Le participe s'accorde : ici masculin singulier → « é ».","ée":"Le participe s'accorde : ici féminin singulier → « ée ».","és":"Le participe s'accorde : ici masculin pluriel → « és ».","ées":"Le participe s'accorde : ici féminin pluriel → « ées »."},items:[
     [0,"Le magasin est ferm___.",0],
     [0,"La porte est ferm___.",1],
     [0,"Les volets sont ferm___.",2],
@@ -589,7 +589,7 @@ function mkOrtho(bankId,r,rng){
   const correct=bank.words[item[2]];
   const choices=bank.words.slice();
   for(let i=choices.length-1;i>0;i--){const j=Math.floor((rng||Math.random)()*(i+1));const t=choices[i];choices[i]=choices[j];choices[j]=t;}
-  return {q:q,type:"choice",choices:choices,ci:choices.indexOf(correct),a:0};
+  return {q:q,type:"choice",choices:choices,ci:choices.indexOf(correct),a:0,exp:(bank.exp&&bank.exp[correct])||""};
 }
 
 const SKILLS={
@@ -884,6 +884,7 @@ function renderGameShell(){
 }
 function tickLoop(){
   const g=App.game;if(!g||g.over)return;
+  if(g.paused){requestAnimationFrame(tickLoop);return;}
   const el=performance.now()-g.tStart;
   g.left=Math.max(0,g.dur-el);
   const pct=g.left/g.dur*100;
@@ -970,8 +971,35 @@ function submit(val,choiceBtn){
     $('#gcorr').innerHTML='La réponse était <b>'+(g.cur.type==='choice'?g.cur.choices[g.cur.ci]:fmtN(g.cur.a))+'</b>';
     if(choiceBtn){choiceBtn.classList.add('wrong');
       $$('#choices button').forEach(b=>{if(Number(b.dataset.v)===g.cur.ci)b.classList.add('right');});}
-    g.locked=true;setTimeout(()=>{g.locked=false;nextQuestion();},1250);
+    g.locked=true;setTimeout(function(){if(!g.over)showErrPop(g);},650);
   }
+}
+function showErrPop(g){
+  g.paused=true;g.pauseT0=performance.now();
+  var word=g.cur.type==="choice"?g.cur.choices[g.cur.ci]:fmtN(g.cur.a);
+  var corr="";
+  if(g.cur.q&&g.cur.q.indexOf("class=\"box\"")>=0)corr=g.cur.q.replace(/<span class="box">[\s\S]*?<\/span>/,"<b style=\"color:var(--green)\">"+word+"</b>");
+  var exp=g.cur.exp||"";
+  var el=document.createElement("div");
+  el.id="errpop";
+  el.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:400;padding:20px";
+  el.innerHTML="<div style=\"background:var(--card);border:2px solid #ff4b4b;border-radius:20px;max-width:430px;width:100%;padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5)\">"
+    +"<div style=\"font-weight:900;color:#ff4b4b;font-size:17px;margin-bottom:10px\">❌ Pas tout à fait…</div>"
+    +(corr?"<div style=\"background:var(--card2);border-radius:12px;padding:12px;font-size:17px;line-height:1.5;margin-bottom:10px\">"+corr+"</div>"
+          :"<div style=\"font-size:17px;margin-bottom:10px\">La bonne réponse était <b>"+word+"</b></div>")
+    +(exp?"<div style=\"font-size:15px;line-height:1.45\">💡 "+exp+"</div>":"")
+    +"<button class=\"btn\" id=\"errok\" style=\"width:100%;margin-top:14px\">J'ai compris !</button></div>";
+  document.body.appendChild(el);
+  var kh;
+  var done=function(){
+    el.remove();document.removeEventListener("keydown",kh);
+    if(!App.game||App.game.over)return;
+    g.paused=false;g.tStart+=performance.now()-g.pauseT0;
+    g.locked=false;nextQuestion();
+  };
+  kh=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();done();}};
+  document.getElementById("errok").addEventListener("click",done);
+  setTimeout(function(){document.addEventListener("keydown",kh);},250);
 }
 function flyPoints(txt){
   const area=$('.garea');const f=document.createElement('div');
