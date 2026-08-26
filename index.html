@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mentalo Ortho">
+<meta name="theme-color" content="#131f24">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Mentalo Ortho — Orthographe</title>
+<style>
+:root{
+  --green:#58cc02; --green-dark:#46a302; --green-light:#d7ffb8;
+  --blue:#1cb0f6; --blue-dark:#1899d6;
+  --purple:#ce82ff; --purple-dark:#a568cc;
+  --orange:#ff9600; --orange-dark:#e08600;
+  --red:#ff4b4b; --red-dark:#ea2b2b;
+  --gold:#ffc800; --gold-dark:#e6a800;
+  --bg:#131f24; --card:#1b2b33; --card2:#22333c; --line:#37464f;
+  --txt:#f1f7fb; --txt2:#8fa6b1; --txt3:#5d7683;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:'Nunito',ui-rounded,-apple-system,'SF Pro Rounded','Segoe UI',system-ui,sans-serif;
+  font-weight:700;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  position:fixed;inset:0;overflow:hidden;
+}
+#app{height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 14px) 16px calc(var(--sab) + 14px)}
+.screen.active{display:flex;animation:scrIn .22s ease}
+.screen.with-nav{padding-bottom:calc(var(--sab) + 86px)}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:26px;font-weight:900}
+h2{font-size:19px;font-weight:900;margin:18px 0 10px}
+.muted{color:var(--txt2);font-size:14px;font-weight:700}
+.small{font-size:12px}
+.center{text-align:center}
+.row{display:flex;align-items:center;gap:10px}
+.spacer{flex:1}
+
+/* ---------- Buttons (Duolingo 3D style) ---------- */
+.btn{
+  display:block;width:100%;border:none;border-radius:16px;padding:15px 18px;
+  font:inherit;font-size:17px;font-weight:900;letter-spacing:.4px;color:#fff;
+  background:var(--green);box-shadow:0 4px 0 var(--green-dark);cursor:pointer;
+  transition:transform .06s,box-shadow .06s,filter .15s;text-transform:uppercase;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--green-dark)}
+.btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-dark)}
+.btn.blue:active{box-shadow:0 0 0 var(--blue-dark)}
+.btn.purple{background:var(--purple);box-shadow:0 4px 0 var(--purple-dark)}
+.btn.purple:active{box-shadow:0 0 0 var(--purple-dark)}
+.btn.orange{background:var(--orange);box-shadow:0 4px 0 var(--orange-dark)}
+.btn.orange:active{box-shadow:0 0 0 var(--orange-dark)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-dark)}
+.btn.red:active{box-shadow:0 0 0 var(--red-dark)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--txt2)}
+.btn.ghost:active{transform:translateY(2px)}
+.btn.gold{background:var(--gold);box-shadow:0 4px 0 var(--gold-dark);color:#5a4500}
+.btn.gold:active{box-shadow:0 0 0 var(--gold-dark)}
+.btn:disabled{filter:grayscale(.7) brightness(.6);pointer-events:none}
+.btn.sm{padding:10px 14px;font-size:14px;border-radius:12px;width:auto}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card.tap:active{transform:scale(.98)}
+
+/* ---------- Profile select ---------- */
+#scr-profiles{justify-content:center;gap:14px}
+.logo{font-size:46px;font-weight:900;text-align:center;letter-spacing:-1px}
+.logo .zap{color:var(--gold)}
+.logo-sub{text-align:center;color:var(--txt2);margin:2px 0 26px;font-size:15px}
+.pcard{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;transition:transform .08s}
+.pcard:active{transform:scale(.97)}
+.pcard .avatar{font-size:44px;width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--card2);border-radius:18px}
+.pcard .pname{font-size:21px;font-weight:900}
+.pcard .pmeta{color:var(--txt2);font-size:13px;margin-top:2px}
+.pcard .chev{margin-left:auto;color:var(--txt3);font-size:22px}
+
+/* ---------- Home header ---------- */
+.hud{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hud .avatar{font-size:30px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--card2);border-radius:14px;cursor:pointer}
+.hud .stat{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:900}
+.hud .stat .ic{font-size:19px}
+.flame-hot{color:var(--orange)}
+.flame-cold{color:var(--txt3)}
+.xpbar{height:14px;background:var(--card2);border-radius:8px;overflow:hidden;margin-top:6px}
+.xpbar>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));border-radius:8px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.lvl-pill{background:var(--card2);border-radius:10px;padding:3px 9px;font-size:13px;color:var(--gold)}
+
+/* ---------- Mode grid ---------- */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{border:none;border-radius:18px;padding:16px 12px;text-align:left;font:inherit;color:#fff;cursor:pointer;transition:transform .08s;position:relative;overflow:hidden}
+.mode:active{transform:scale(.96)}
+.mode .mic{font-size:28px}
+.mode .mname{font-size:16px;font-weight:900;margin-top:6px}
+.mode .msub{font-size:12px;opacity:.85;font-weight:700}
+.mode.m30{background:linear-gradient(135deg,#ffb700,#ff8c00);box-shadow:0 4px 0 #cc7000}
+.mode.m60{background:linear-gradient(135deg,#58cc02,#3fa302);box-shadow:0 4px 0 #2e7d02}
+.mode.m120{background:linear-gradient(135deg,#1cb0f6,#0e8fd0);box-shadow:0 4px 0 #0b72a8}
+.mode.m300{background:linear-gradient(135deg,#ce82ff,#9d4edd);box-shadow:0 4px 0 #7b2fbf}
+.mode.wide{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.mode.daily{background:linear-gradient(135deg,#ff4b4b,#c9184a);box-shadow:0 4px 0 #9c0f3a}
+.mode.train{background:var(--card);box-shadow:0 4px 0 #0d161b;border:2px solid var(--line)}
+.mode.done{filter:grayscale(.5) brightness(.75)}
+.badge-dot{position:absolute;top:10px;right:10px;background:var(--gold);color:#5a4500;font-size:11px;font-weight:900;padding:2px 8px;border-radius:10px}
+
+/* ---------- Quest ---------- */
+.quest{display:flex;align-items:center;gap:12px}
+.quest .qic{font-size:30px}
+.qbar{height:12px;background:var(--card2);border-radius:7px;overflow:hidden;margin-top:6px}
+.qbar>div{height:100%;background:var(--gold);border-radius:7px;transition:width .5s}
+.chest{font-size:30px;filter:grayscale(1) opacity(.5)}
+.chest.ready{filter:none;animation:wiggle 1s infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+
+/* ---------- Bottom nav ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;display:none;background:var(--bg);border-top:2px solid var(--line);padding:8px 6px calc(var(--sab) + 8px);z-index:40}
+#nav.show{display:flex}
+#nav button{flex:1;background:none;border:none;font:inherit;color:var(--txt3);font-size:10px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px}
+#nav button .nic{font-size:23px;filter:grayscale(1) opacity(.55);transition:.15s}
+#nav button.on{color:var(--blue)}
+#nav button.on .nic{filter:none;transform:scale(1.12)}
+
+/* ---------- Game ---------- */
+#scr-game{padding:calc(var(--sat) + 10px) 14px calc(var(--sab) + 10px);overflow:hidden}
+.gtop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.gquit{background:none;border:none;color:var(--txt3);font-size:22px;font-weight:900;cursor:pointer;padding:4px 10px}
+.timerwrap{flex:1;height:16px;background:var(--card2);border-radius:9px;overflow:hidden}
+#timerbar{height:100%;width:100%;background:var(--green);border-radius:9px}
+#timerbar.warn{background:var(--orange)}
+#timerbar.danger{background:var(--red);animation:pulse .5s infinite}
+@keyframes pulse{50%{opacity:.55}}
+#gtime{font-size:15px;font-weight:900;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.gscore-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;min-height:34px}
+#gscore{font-size:22px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+#gcombo{font-size:15px;font-weight:900;color:var(--orange);opacity:0;transition:.2s;transform-origin:right}
+#gcombo.on{opacity:1}
+#gcombo.bump{animation:comboBump .3s}
+@keyframes comboBump{40%{transform:scale(1.45)}}
+.garea{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;min-height:120px}
+#gskill{font-size:13px;color:var(--txt3);font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+#gq{font-size:min(7vw,30px);font-weight:900;text-align:center;line-height:1.5;transition:.12s;padding:0 6px}
+#gq.in{animation:qIn .18s ease}
+@keyframes qIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+#gq .box{display:inline-block;min-width:.9em;border-bottom:4px solid var(--blue);color:var(--blue)}
+#ganswer{font-size:min(12vw,46px);font-weight:900;min-height:58px;color:var(--blue);letter-spacing:2px;font-variant-numeric:tabular-nums}
+#ganswer .cur{display:inline-block;width:3px;height:.9em;background:var(--blue);vertical-align:-.1em;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+.gfeed{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.fly{position:absolute;font-size:24px;font-weight:900;color:var(--green);animation:flyUp .8s ease forwards;pointer-events:none;z-index:5}
+@keyframes flyUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.flash-ok{animation:flashOk .35s}
+@keyframes flashOk{30%{color:var(--green);transform:scale(1.08)}}
+#gcorr{font-size:17px;font-weight:900;color:var(--red);min-height:24px;text-align:center}
+#gcorr b{color:var(--green)}
+
+/* keypad */
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+#pad button{
+  border:none;border-radius:16px;background:var(--card);box-shadow:0 3px 0 #0d161b;border:2px solid var(--line);
+  color:var(--txt);font:inherit;font-size:27px;font-weight:900;padding:13px 0;cursor:pointer;transition:transform .05s;
+}
+#pad button:active{transform:translateY(3px);box-shadow:0 0 0 #0d161b;background:var(--card2)}
+#pad button.ok{background:var(--green);border-color:var(--green);box-shadow:0 3px 0 var(--green-dark);color:#fff}
+#pad button.ok:active{box-shadow:0 0 0 var(--green-dark)}
+#pad button.del{color:var(--red);font-size:22px}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#choices button{border:none;border-radius:16px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 #0d161b;color:var(--txt);font:inherit;font-size:19px;font-weight:900;padding:16px 4px;cursor:pointer}
+#choices button:active{transform:translateY(3px);box-shadow:0 0 0 #0d161b}
+#choices button.right{background:var(--green);border-color:var(--green);color:#fff}
+#choices button.wrong{background:var(--red);border-color:var(--red);color:#fff}
+
+/* countdown */
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;font-weight:900;color:var(--gold);z-index:10;background:var(--bg)}
+#count span{animation:cd .7s ease}
+@keyframes cd{from{transform:scale(2.2);opacity:0}60%{transform:scale(1);opacity:1}}
+
+/* ---------- Results ---------- */
+.res-hero{text-align:center;padding:10px 0 4px}
+.res-hero .big{font-size:56px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.res-hero .lbl{color:var(--txt2);font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.res-msg{text-align:center;font-size:17px;margin:8px 0 14px;color:var(--txt)}
+.res-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:12px}
+.res-stat{background:var(--card);border:2px solid var(--line);border-radius:15px;padding:11px 6px;text-align:center}
+.res-stat .v{font-size:19px;font-weight:900}
+.res-stat .k{font-size:11px;color:var(--txt2);margin-top:2px}
+.record-banner{background:linear-gradient(135deg,var(--gold),var(--orange));color:#5a4500;border-radius:15px;padding:11px;text-align:center;font-weight:900;margin-bottom:12px;animation:popIn .4s cubic-bezier(.2,1.6,.4,1)}
+.lvlup-banner{background:linear-gradient(135deg,var(--purple),#7b2fbf);color:#fff;border-radius:15px;padding:11px;text-align:center;font-weight:900;margin-bottom:12px;animation:popIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.insight{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:15px;padding:12px;margin-bottom:9px;font-size:14px}
+.insight .iic{font-size:21px}
+
+/* ---------- Stats ---------- */
+.idx-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:14px}
+.idx{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.idx .ring{font-size:26px;font-weight:900}
+.idx .k{font-size:11px;color:var(--txt2);margin-top:3px}
+.skillrow{margin-bottom:11px}
+.skillrow .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.skillrow .top .t{color:var(--txt2);font-weight:800}
+.sbar{height:11px;background:var(--card2);border-radius:6px;overflow:hidden;display:flex}
+.sbar>div{height:100%;border-radius:6px}
+canvas{width:100%;display:block}
+
+/* ---------- Badges ---------- */
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.bdg .bic{font-size:32px}
+.bdg .bn{font-size:11.5px;font-weight:900;margin-top:5px}
+.bdg .bd{font-size:10px;color:var(--txt3);margin-top:2px}
+.bdg.locked{opacity:.45;filter:grayscale(1)}
+.bdg.new{border-color:var(--gold);animation:popIn .4s}
+
+/* ---------- Family ---------- */
+.vs-head{display:flex;align-items:center;justify-content:space-around;margin:6px 0 14px}
+.vs-p{text-align:center}
+.vs-p .avatar{font-size:40px}
+.vs-p .n{font-weight:900;margin-top:3px}
+.vs-x{font-size:24px;font-weight:900;color:var(--txt3)}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 4px;border-bottom:1.5px solid var(--line);font-size:16px}
+.cmp:last-child{border-bottom:none}
+.cmp .l,.cmp .r{font-weight:900;font-variant-numeric:tabular-nums}
+.cmp .l{text-align:right}
+.cmp .m{color:var(--txt3);font-size:12px;text-align:center;min-width:86px;font-weight:800}
+.cmp .win{color:var(--gold)}
+.wk-bar{height:16px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:5px}
+.wk-bar>div{height:100%;border-radius:9px}
+.crown{font-size:18px}
+
+/* ---------- Parent ---------- */
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:20px 0}
+.pin-dots span{width:16px;height:16px;border-radius:50%;background:var(--card2);border:2px solid var(--line)}
+.pin-dots span.on{background:var(--blue);border-color:var(--blue)}
+.reco{display:flex;gap:10px;background:var(--card2);border-radius:13px;padding:10px;margin-top:8px;font-size:13.5px;align-items:flex-start}
+.reco .ric{font-size:19px}
+
+/* ---------- Toast / modal / confetti ---------- */
+#toast{position:fixed;top:calc(var(--sat) + 12px);left:50%;transform:translateX(-50%) translateY(-140%);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:12px 18px;font-weight:900;z-index:100;transition:transform .35s cubic-bezier(.2,1.4,.4,1);display:flex;gap:10px;align-items:center;max-width:88vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:90}
+#modal.show{display:flex}
+#modal .sheet{background:var(--card);border-radius:24px 24px 0 0;padding:22px 18px calc(var(--sab) + 22px);width:100%;max-width:520px;animation:sheetUp .25s ease}
+@keyframes sheetUp{from{transform:translateY(60%)}to{transform:none}}
+.avagrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.avagrid button{font-size:34px;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:10px 0;cursor:pointer}
+.avagrid button.sel{border-color:var(--green);background:rgba(88,204,2,.15)}
+.confetti{position:fixed;top:-12px;z-index:80;font-size:0;width:9px;height:15px;pointer-events:none;animation:confFall linear forwards}
+@keyframes confFall{to{transform:translateY(105vh) rotate(720deg)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="screen" id="scr-profiles"></div>
+  <div class="screen with-nav" id="scr-home"></div>
+  <div class="screen" id="scr-train"></div>
+  <div class="screen" id="scr-game"></div>
+  <div class="screen" id="scr-results"></div>
+  <div class="screen with-nav" id="scr-stats"></div>
+  <div class="screen with-nav" id="scr-badges"></div>
+  <div class="screen with-nav" id="scr-family"></div>
+  <div class="screen" id="scr-pin"></div>
+  <div class="screen" id="scr-parent"></div>
+  <div id="nav">
+    <button data-nav="home"><span class="nic">🏠</span>Accueil</button>
+    <button data-nav="stats"><span class="nic">📊</span>Stats</button>
+    <button data-nav="badges"><span class="nic">🏅</span>Badges</button>
+    <button data-nav="family"><span class="nic">⚔️</span>Famille</button>
+  </div>
+  <div id="toast"></div>
+  <div id="modal"><div class="sheet" id="modal-body"></div></div>
+</div>
+<script>
+"use strict";
+/* ================================================================
+   MENTALO — le Duolingo du calcul mental
+   App familiale pour Benjamin & Naël — profils locaux (localStorage)
+   ================================================================ */
+
+/* ---------------- Utils ---------------- */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ri=(a,b,rng)=>a+Math.floor((rng||Math.random)()*(b-a+1));
+const pick=(arr,rng)=>arr[Math.floor((rng||Math.random)()*arr.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtN=n=>Number(n).toLocaleString('fr-FR');
+const fmtT=ms=>{const s=Math.round(ms/1000);if(s<60)return s+' s';const m=Math.floor(s/60);const h=Math.floor(m/60);if(h>0)return h+' h '+String(m%60).padStart(2,'0');return m+' min';};
+const fmtSec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const dayDiff=(k1,k2)=>Math.round((new Date(k2)-new Date(k1))/864e5);
+function weekKey(){const d=new Date();const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());const dayN=(t.getDay()+6)%7;t.setDate(t.getDate()-dayN+3);const firstThu=new Date(t.getFullYear(),0,4);const fDayN=(firstThu.getDay()+6)%7;firstThu.setDate(firstThu.getDate()-fDayN+3);const w=1+Math.round((t-firstThu)/6048e5);return t.getFullYear()+'-S'+String(w).padStart(2,'0');}
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+
+/* ---------------- Store ---------------- */
+const DB_KEY='mentaloortho_v1';
+function newSkill(){return {rating:8,attempts:0,correct:0,timeMs:0,recent:[]};} // recent: [{ok,t}] cap 12
+function newProfile(name,avatar,color){
+  return {name,avatar,color,xp:0,
+    streak:{cur:0,best:0,last:null},
+    totals:{sessions:0,timeMs:0,q:0,ok:0},
+    records:{s30:0,s60:0,s120:0,s300:0,combo:0,speed:null},
+    skills:{},history:[],badges:[],
+    quest:null,week:{id:weekKey(),xp:0},wins:0,
+    daily:{day:null,done:false,score:0,count:0},
+    prevIdx:null};
+}
+let DB=null;
+function load(){
+  try{DB=JSON.parse(localStorage.getItem(DB_KEY))||null;}catch(e){DB=null;}
+  if(!DB){
+    DB={profiles:{
+      benjamin:newProfile('Benjamin','🦖','#1cb0f6'),
+      nael:newProfile('Naël','🦊','#ff9600')
+    },pin:'1234',sound:true,created:todayKey()};
+    save();
+  }
+}
+function save(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB));}catch(e){}}
+const P=()=>DB.profiles[App.pid];
+const OTHER=()=>DB.profiles[App.pid==='benjamin'?'nael':'benjamin'];
+
+/* ---------------- Audio (WebAudio synth) ---------------- */
+const Snd={ctx:null,
+  init(){if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();},
+  tone(f,t0,dur,type='sine',vol=.18){if(!DB.sound||!this.ctx)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,this.ctx.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+t0+dur);o.connect(g);g.connect(this.ctx.destination);o.start(this.ctx.currentTime+t0);o.stop(this.ctx.currentTime+t0+dur+.05);},
+  ok(){this.tone(660,0,.09,'triangle',.22);this.tone(880,.07,.12,'triangle',.22);},
+  combo(n){this.ok();this.tone(1100+n*60,.15,.15,'triangle',.2);},
+  bad(){this.tone(190,0,.22,'sawtooth',.14);this.tone(150,.1,.25,'sawtooth',.12);},
+  tick(){this.tone(950,0,.04,'square',.06);},
+  fanfare(){[523,659,784,1047].forEach((f,i)=>this.tone(f,i*.12,.25,'triangle',.2));},
+  record(){[523,659,784,1047,1319,1568].forEach((f,i)=>this.tone(f,i*.1,.3,'triangle',.22));},
+  chest(){[392,523,659,784].forEach((f,i)=>this.tone(f,i*.09,.2,'triangle',.2));}
+};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+
+/* ---------------- Compétences & générateurs ----------------
+   Chaque compétence a un rating adaptatif 1..100 par profil.
+   gen(r, rng) -> {q:html, a:number, type:'num'|'choice', choices?} */
+function tier(r,arr){ // arr = [[maxRating, ...params], ...]
+  for(const t of arr){if(r<=t[0])return t;}return arr[arr.length-1];
+}
+/* ---------------- Orthographe : banques de phrases ----------------
+   Chaque item : [difficulté 0/1/2, phrase avec ___, index du mot correct] */
+const BANKS={
+  aa:{words:["a","à"],items:[
+    [0,"Il ___ un nouveau vélo.",0],
+    [0,"Elle habite ___ Paris.",1],
+    [0,"On mange ___ midi.",1],
+    [0,"Papa ___ acheté du pain.",0],
+    [1,"Benjamin ___ gagné la partie.",0],
+    [1,"Naël va ___ la piscine en bus.",1],
+    [1,"Ce livre est ___ moi.",1],
+    [1,"Elle ___ beaucoup travaillé.",0],
+    [2,"Il commence ___ pleuvoir.",1],
+    [2,"Le chien ___ aboyé toute la nuit.",0],
+    [2,"J'ai acheté une machine ___ laver.",1],
+    [2,"Qui ___ pris mon stylo ?",0],
+    [2,"Pense ___ prendre tes affaires.",1]
+  ]},
+  onont:{words:["on","ont"],items:[
+    [0,"Ils ___ deux chiens.",1],
+    [0,"Ce soir, ___ va au cinéma.",0],
+    [0,"Mes amis ___ raison.",1],
+    [0,"En France, ___ mange bien.",0],
+    [1,"Elles ___ fini leurs devoirs.",1],
+    [1,"Quand ___ veut, tout devient possible.",0],
+    [1,"Les élèves ___ un contrôle demain.",1],
+    [1,"Ici, ___ ne court pas.",0],
+    [2,"Dans ce collège, ___ travaille sérieusement.",0],
+    [2,"Ses parents lui ___ offert un téléphone.",1],
+    [2,"Les joueurs n'___ pas abandonné.",1],
+    [2,"Parfois, ___ oublie l'essentiel.",0]
+  ]},
+  etest:{words:["et","est"],items:[
+    [0,"Le chat ___ noir.",1],
+    [0,"J'aime le pain ___ le fromage.",0],
+    [0,"Il ___ déjà tard.",1],
+    [0,"Benjamin ___ Naël jouent ensemble.",0],
+    [1,"Mon frère ___ plus grand que moi.",1],
+    [1,"Elle chante ___ danse très bien.",0],
+    [1,"Ce film ___ passionnant.",1],
+    [1,"Deux ___ deux font quatre.",0],
+    [2,"La leçon ___ apprise, passons au quiz.",1],
+    [2,"Il pleut, ___ pourtant il veut sortir.",0],
+    [2,"Tout ___ bien qui finit bien.",1],
+    [2,"Il réfléchit ___ répond calmement.",0]
+  ]},
+  sesces:{words:["ses","ces","c'est","s'est"],items:[
+    [0,"Il range ___ affaires.",0],
+    [0,"Regarde ___ oiseaux là-bas !",1],
+    [0,"Bravo, ___ une bonne idée !",2],
+    [0,"Il ___ trompé de route.",3],
+    [1,"Elle prête ___ crayons à Naël.",0],
+    [1,"Tous ___ exercices sont faciles.",1],
+    [1,"Je crois que ___ gagné !",2],
+    [1,"Le chat ___ caché sous le lit.",3],
+    [2,"Il a perdu ___ clés ce matin.",0],
+    [2,"On reparlera de tous ___ problèmes demain.",1],
+    [2,"Finalement, ___ toi qui avais raison.",2],
+    [2,"Elle ___ inscrite au club de judo.",3],
+    [2,"Benjamin a fêté ___ quatorze ans.",0]
+  ]},
+  testes:{words:["tes","t'es"],items:[
+    [0,"Range ___ affaires !",0],
+    [0,"Franchement, ___ le meilleur !",1],
+    [0,"Où sont ___ chaussures ?",0],
+    [1,"N'oublie pas ___ devoirs.",0],
+    [1,"Dis-moi si ___ prêt.",1],
+    [1,"Ce soir, ___ parents t'attendent.",0],
+    [1,"Si ___ malade, reste chez toi.",1],
+    [2,"Montre-moi ___ exercices de maths.",0],
+    [2,"Quand ___ fatigué, va te coucher.",1],
+    [2,"Tous ___ amis sont venus.",0],
+    [2,"Tu sais que ___ capable de réussir.",1]
+  ]},
+  sonsont:{words:["son","sont"],items:[
+    [0,"Il prend ___ sac.",0],
+    [0,"Ils ___ contents.",1],
+    [0,"Elle appelle ___ chien.",0],
+    [0,"Les devoirs ___ finis.",1],
+    [1,"Naël a oublié ___ manteau.",0],
+    [1,"Mes cousins ___ arrivés hier.",1],
+    [1,"Chacun donne ___ avis.",0],
+    [1,"Ces réponses ___ correctes.",1],
+    [2,"Le musicien accorde ___ violon.",0],
+    [2,"Où ___ passées mes lunettes ?",1],
+    [2,"Il a réussi grâce à ___ travail.",0],
+    [2,"Elles ___ parties sans bruit.",1]
+  ]},
+  tel:{words:["tel","telle","tels","telles"],items:[
+    [0,"Un ___ courage est rare.",0],
+    [0,"Une ___ chance ne se refuse pas.",1],
+    [0,"De ___ efforts méritent une récompense.",2],
+    [0,"De ___ vacances font du bien.",3],
+    [1,"Je n'ai jamais vu un ___ désordre.",0],
+    [1,"Une ___ question mérite réflexion.",1],
+    [1,"De ___ résultats sont encourageants.",2],
+    [1,"De ___ paroles font plaisir.",3],
+    [2,"Un ___ exploit restera dans l'histoire.",0],
+    [2,"Il a répondu avec une ___ assurance !",1],
+    [2,"De ___ progrès étonnent les professeurs.",2],
+    [2,"De ___ occasions ne se représentent jamais.",3]
+  ]},
+  lala:{words:["la","là","l'a"],items:[
+    [0,"Regarde ___ voiture rouge.",0],
+    [0,"Pose ton sac ___.",1],
+    [0,"Il ___ vue hier au marché.",2],
+    [1,"Elle chante ___ même chanson.",0],
+    [1,"Reste ___, je reviens tout de suite.",1],
+    [1,"Papa ___ réparée ce matin.",2],
+    [2,"On entend ___ musique depuis la rue.",0],
+    [2,"C'est ___ que tout a commencé.",1],
+    [2,"Cette leçon, il ___ apprise par cœur.",2]
+  ]},
+  ouou:{words:["ou","où"],items:[
+    [0,"Tu veux du thé ___ du café ?",0],
+    [0,"Dis-moi ___ tu habites.",1],
+    [0,"Fromage ___ dessert ?",0],
+    [1,"Voici la maison ___ je suis né.",1],
+    [1,"On part samedi ___ dimanche.",0],
+    [1,"Je me souviens du jour ___ tout a changé.",1],
+    [2,"Choisis : maintenant ___ jamais.",0],
+    [2,"La ville ___ nous allons est très loin.",1],
+    [2,"Le moment ___ il faut décider approche.",1]
+  ]},
+  leur:{words:["leur","leurs"],items:[
+    [0,"Ils aiment ___ chien.",0],
+    [0,"Elles rangent ___ affaires.",1],
+    [0,"Je ___ donne un conseil.",0],
+    [1,"Les élèves sortent ___ cahiers.",1],
+    [1,"Le professeur ___ explique la règle.",0],
+    [1,"Ils ont vendu ___ maison.",0],
+    [2,"On ___ a dit la vérité.",0],
+    [2,"Elles prêtent ___ jeux aux voisins.",1],
+    [2,"Les parents félicitent ___ enfants.",1]
+  ]}
+};
+
+/* ---------------- Leçons (astuce + exemples) ---------------- */
+const LESSONS={
+  aa:"<h2 style=\"margin-top:0\">🅰️ a / à</h2><p style=\"margin:10px 0\"><b>a</b> = verbe avoir → on peut le remplacer par « <b>avait</b> ».<br><b>à</b> (avec accent) = petit mot invariable → le remplacement par « avait » est impossible.</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Il <b style=\"color:var(--green)\">a</b> faim → Il <i>avait</i> faim ✔️<br>Il va <b style=\"color:var(--green)\">à</b> Paris → Il va <i>avait</i> Paris ❌</div>",
+  onont:"<h2 style=\"margin-top:0\">👥 on / ont</h2><p style=\"margin:10px 0\"><b>ont</b> = verbe avoir → remplaçable par « <b>avaient</b> ».<br><b>on</b> = pronom → remplaçable par « <b>il</b> ».</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Ils <b style=\"color:var(--green)\">ont</b> soif → Ils <i>avaient</i> soif ✔️<br><b style=\"color:var(--green)\">On</b> arrive → <i>Il</i> arrive ✔️</div>",
+  etest:"<h2 style=\"margin-top:0\">➕ et / est</h2><p style=\"margin:10px 0\"><b>est</b> = verbe être → remplaçable par « <b>était</b> ».<br><b>et</b> = liaison → remplaçable par « <b>et puis</b> ».</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Il <b style=\"color:var(--green)\">est</b> grand → Il <i>était</i> grand ✔️<br>Bleu <b style=\"color:var(--green)\">et</b> rouge → bleu <i>et puis</i> rouge ✔️</div>",
+  sesces:"<h2 style=\"margin-top:0\">👀 ses / ces / c'est / s'est</h2><p style=\"margin:10px 0\"><b>ses</b> = les siens (possession)<br><b>ces</b> = ceux-là (on montre)<br><b>c'est</b> = « cela est »<br><b>s'est</b> = verbe pronominal (il s'est lavé → se laver)</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Il range <b style=\"color:var(--green)\">ses</b> livres (les siens)<br>Regarde <b style=\"color:var(--green)\">ces</b> nuages (ceux-là)<br><b style=\"color:var(--green)\">C'est</b> super (cela est super)<br>Il <b style=\"color:var(--green)\">s'est</b> perdu (se perdre)</div>",
+  testes:"<h2 style=\"margin-top:0\">👟 tes / t'es</h2><p style=\"margin:10px 0\"><b>tes</b> = les tiens (possession, devant un nom).<br><b>t'es</b> = « <b>tu es</b> » (oral).</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Range <b style=\"color:var(--green)\">tes</b> jeux (les tiens)<br><b style=\"color:var(--green)\">T'es</b> en retard → <i>Tu es</i> en retard ✔️</div>",
+  sonsont:"<h2 style=\"margin-top:0\">🎒 son / sont</h2><p style=\"margin:10px 0\"><b>sont</b> = verbe être → remplaçable par « <b>étaient</b> ».<br><b>son</b> = le sien (possession).</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Ils <b style=\"color:var(--green)\">sont</b> partis → Ils <i>étaient</i> partis ✔️<br>Il prend <b style=\"color:var(--green)\">son</b> vélo (le sien)</div>",
+  tel:"<h2 style=\"margin-top:0\">✨ tel / telle / tels / telles</h2><p style=\"margin:10px 0\">« tel » s'accorde avec le <b>nom auquel il se rapporte</b> : masculin/féminin, singulier/pluriel.</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">un <b style=\"color:var(--green)\">tel</b> courage (masc. sing.)<br>une <b style=\"color:var(--green)\">telle</b> force (fém. sing.)<br>de <b style=\"color:var(--green)\">tels</b> efforts (masc. plur.)<br>de <b style=\"color:var(--green)\">telles</b> idées (fém. plur.)</div>",
+  lala:"<h2 style=\"margin-top:0\">📍 la / là / l'a</h2><p style=\"margin:10px 0\"><b>la</b> = article ou pronom (la table, je la vois).<br><b>là</b> = un lieu → pense à « ici ».<br><b>l'a</b> = le/la + avoir → remplaçable par « <b>l'avait</b> ».</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Prends <b style=\"color:var(--green)\">la</b> balle<br>Viens <b style=\"color:var(--green)\">là</b> (= ici)<br>Il <b style=\"color:var(--green)\">l'a</b> vu → il <i>l'avait</i> vu ✔️</div>",
+  ouou:"<h2 style=\"margin-top:0\">🗺️ ou / où</h2><p style=\"margin:10px 0\"><b>ou</b> = choix → remplaçable par « <b>ou bien</b> ».<br><b>où</b> (avec accent) = lieu ou moment.</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Thé <b style=\"color:var(--green)\">ou</b> café → thé <i>ou bien</i> café ✔️<br>La ville <b style=\"color:var(--green)\">où</b> je vis (lieu)</div>",
+  leur:"<h2 style=\"margin-top:0\">👨‍👩‍👦 leur / leurs</h2><p style=\"margin:10px 0\">Devant un <b>nom</b> : accord (leur chien, leur<b>s</b> chiens).<br>Devant un <b>verbe</b> : toujours invariable (je <b>leur</b> parle).</p><div style=\"background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;font-size:15px\">Ils ouvrent <b style=\"color:var(--green)\">leurs</b> cadeaux (plusieurs)<br>Je <b style=\"color:var(--green)\">leur</b> souris (devant le verbe, jamais de s)</div>"
+};
+
+/* ---------------- Générateur commun ---------------- */
+function mkOrtho(bankId,r,rng){
+  const bank=BANKS[bankId];
+  const tier=r<=35?0:(r<=70?1:2);
+  const pool=bank.items.filter(function(it){return it[0]<=tier;});
+  const item=pick(pool.length?pool:bank.items,rng);
+  const q=item[1].replace("___","<span class=\"box\">&nbsp;?&nbsp;</span>");
+  const correct=bank.words[item[2]];
+  const choices=bank.words.slice();
+  for(let i=choices.length-1;i>0;i--){const j=Math.floor((rng||Math.random)()*(i+1));const t=choices[i];choices[i]=choices[j];choices[j]=t;}
+  return {q:q,type:"choice",choices:choices,ci:choices.indexOf(correct),a:0};
+}
+
+const SKILLS={
+  aa:{name:"a / à",emoji:"🅰️",unlock:1,target:6000,color:"#58cc02",
+    gen(r,rng){return mkOrtho("aa",r,rng);}},
+  onont:{name:"on / ont",emoji:"👥",unlock:1,target:6000,color:"#1cb0f6",
+    gen(r,rng){return mkOrtho("onont",r,rng);}},
+  etest:{name:"et / est",emoji:"➕",unlock:2,target:6000,color:"#ff9600",
+    gen(r,rng){return mkOrtho("etest",r,rng);}},
+  sesces:{name:"ses / ces / c'est / s'est",emoji:"👀",unlock:3,target:8000,color:"#ce82ff",
+    gen(r,rng){return mkOrtho("sesces",r,rng);}},
+  testes:{name:"tes / t'es",emoji:"👟",unlock:5,target:6000,color:"#ffc800",
+    gen(r,rng){return mkOrtho("testes",r,rng);}},
+  sonsont:{name:"son / sont",emoji:"🎒",unlock:7,target:6000,color:"#ff4b4b",
+    gen(r,rng){return mkOrtho("sonsont",r,rng);}},
+  tel:{name:"tel / telle / tels / telles",emoji:"✨",unlock:9,target:8000,color:"#2ec4b6",
+    gen(r,rng){return mkOrtho("tel",r,rng);}},
+  lala:{name:"la / là / l'a",emoji:"📍",unlock:11,target:7000,color:"#f72585",
+    gen(r,rng){return mkOrtho("lala",r,rng);}},
+  ouou:{name:"ou / où",emoji:"🗺️",unlock:13,target:6000,color:"#8338ec",
+    gen(r,rng){return mkOrtho("ouou",r,rng);}},
+  leur:{name:"leur / leurs",emoji:"👨‍👩‍👦",unlock:15,target:7000,color:"#06d6a0",
+    gen(r,rng){return mkOrtho("leur",r,rng);}}
+};
+const SKILL_IDS=Object.keys(SKILLS);
+function unlockedSkills(p){const lvl=levelOf(p.xp).lvl;return SKILL_IDS.filter(id=>SKILLS[id].unlock<=lvl);}
+function skillState(p,id){if(!p.skills[id])p.skills[id]=newSkill();return p.skills[id];}
+
+/* ---------------- XP & niveaux ---------------- */
+function xpForLevel(l){return 80+(l-1)*45;} // XP pour passer du niveau l à l+1
+function levelOf(xp){let lvl=1,rest=xp;while(rest>=xpForLevel(lvl)&&lvl<200){rest-=xpForLevel(lvl);lvl++;}return{lvl,into:rest,need:xpForLevel(lvl)};}
+
+/* ---------------- Moteur adaptatif ----------------
+   - rating par compétence monte vite si réponses justes et rapides,
+     baisse en cas d'erreur -> la difficulté suit le joueur.
+   - la sélection privilégie les compétences fragiles (erreurs récentes)
+     et celles peu travaillées. */
+function recentAcc(sk){const r=sk.recent;if(!r.length)return 1;return mean(r.map(x=>x.ok?1:0));}
+function updateRating(sk,ok,t,targetMs){
+  if(ok){
+    const speedF=clamp(targetMs/Math.max(t,400),0.5,2.2);
+    sk.rating=clamp(sk.rating+1.4*speedF,1,100);
+  }else{
+    sk.rating=clamp(sk.rating-3.2,1,100);
+  }
+}
+function pickSkillId(p,pool,rng){
+  const weights=pool.map(id=>{
+    const sk=skillState(p,id);
+    const acc=recentAcc(sk);
+    let w=1+(1-acc)*2.2;                    // les notions ratées reviennent plus souvent
+    if(sk.attempts<10)w+=0.7;               // découvrir les nouvelles notions
+    if(App.game&&App.game.lastSkill===id)w*=0.45; // éviter 2 fois de suite
+    return w;
+  });
+  const tot=weights.reduce((a,b)=>a+b,0);
+  let x=(rng||Math.random)()*tot;
+  for(let i=0;i<pool.length;i++){x-=weights[i];if(x<=0)return pool[i];}
+  return pool[pool.length-1];
+}
+function makeQuestion(p,pool,rng){
+  const id=pickSkillId(p,pool,rng);
+  const sk=skillState(p,id);
+  const q=SKILLS[id].gen(sk.rating,rng);
+  q.skill=id;q.type=q.type||'num';
+  return q;
+}
+
+/* ---------------- Indices (0-100) ---------------- */
+function speedIndex(p){
+  const ts=[];SKILL_IDS.forEach(id=>{const sk=p.skills[id];if(sk)sk.recent.forEach(x=>{if(x.ok)ts.push(x.t);});});
+  if(ts.length<5)return null;
+  const avg=mean(ts);
+  return clamp(Math.round(112-avg/90),5,100); // 2s→90, 5s→56, 8s→22
+}
+function precIndex(p){
+  const rs=[];SKILL_IDS.forEach(id=>{const sk=p.skills[id];if(sk)sk.recent.forEach(x=>rs.push(x.ok?1:0));});
+  if(rs.length<5)return null;
+  return Math.round(mean(rs)*100);
+}
+function globalIndex(p){
+  const s=speedIndex(p),pr=precIndex(p);if(s===null||pr===null)return null;
+  return clamp(Math.round(s*.45+pr*.45+Math.min(10,levelOf(p.xp).lvl/2)),1,100);
+}
+function avgTimeOf(p,id){const sk=p.skills[id];if(!sk||!sk.attempts)return null;const okT=sk.recent.filter(x=>x.ok).map(x=>x.t);return okT.length?mean(okT):(sk.timeMs/sk.attempts);}
+function accOf(p,id){const sk=p.skills[id];if(!sk||!sk.attempts)return null;return sk.correct/sk.attempts;}
+function bestWorstSkills(p){
+  const done=unlockedSkills(p).filter(id=>p.skills[id]&&p.skills[id].attempts>=6);
+  if(done.length<2)return{best:null,worst:null};
+  const scored=done.map(id=>({id,s:recentAcc(p.skills[id])*100-((avgTimeOf(p,id)||5000)/1000)*3}));
+  scored.sort((a,b)=>b.s-a.s);
+  return{best:scored[0].id,worst:scored[scored.length-1].id};
+}
+
+/* ---------------- Série quotidienne ---------------- */
+function touchStreak(p){
+  const t=todayKey();
+  if(p.streak.last===t)return false;
+  if(p.streak.last&&dayDiff(p.streak.last,t)===1)p.streak.cur++;
+  else p.streak.cur=1;
+  p.streak.last=t;
+  p.streak.best=Math.max(p.streak.best,p.streak.cur);
+  return true;
+}
+function streakAlive(p){const t=todayKey();return p.streak.last===t||(p.streak.last&&dayDiff(p.streak.last,t)===1&&p.streak.cur>0);}
+function streakShown(p){const t=todayKey();if(p.streak.last===t)return p.streak.cur;if(p.streak.last&&dayDiff(p.streak.last,t)===1)return p.streak.cur;return 0;}
+
+/* ---------------- Quête du jour ---------------- */
+const QUEST_DEFS=[
+  {type:'q',make:r=>({n:20+10*ri(1,3,r)}),txt:q=>'Réponds à '+q.n+' questions',ic:'🎯'},
+  {type:'ok',make:r=>({n:15+5*ri(1,4,r)}),txt:q=>'Trouve '+q.n+' bonnes réponses',ic:'✅'},
+  {type:'sess',make:r=>({n:ri(2,3,r)}),txt:q=>'Termine '+q.n+' parties',ic:'🕹️'},
+  {type:'combo',make:r=>({n:pick([6,8,10],r)}),txt:q=>'Fais un combo de '+q.n,ic:'🔥'},
+  {type:'xp',make:r=>({n:20*ri(3,6,r)}),txt:q=>'Gagne '+q.n+' XP',ic:'⭐'}
+];
+function ensureQuest(p,pid){
+  const t=todayKey();
+  if(p.quest&&p.quest.day===t)return p.quest;
+  const rng=mulberry32(hashStr(t+pid+'quest'));
+  const def=QUEST_DEFS[Math.floor(rng()*QUEST_DEFS.length)];
+  const par=def.make(rng);
+  p.quest={day:t,type:def.type,n:par.n,txt:def.txt(par),ic:def.ic,prog:0,claimed:false,reward:40+10*ri(0,3,rng)};
+  return p.quest;
+}
+function questProgress(p,ev){ // ev={q,ok,combo,xp,sess}
+  const qu=p.quest;if(!qu||qu.claimed)return;
+  if(qu.type==='q')qu.prog+=ev.q;
+  else if(qu.type==='ok')qu.prog+=ev.ok;
+  else if(qu.type==='sess')qu.prog+=ev.sess;
+  else if(qu.type==='combo')qu.prog=Math.max(qu.prog,ev.combo);
+  else if(qu.type==='xp')qu.prog+=ev.xp;
+  qu.prog=Math.min(qu.prog,qu.n);
+}
+
+/* ---------------- Badges ---------------- */
+const BADGES=[
+  {id:'first',n:'Premier pas',ic:'👟',d:'Termine ta 1ʳᵉ partie',c:p=>p.totals.sessions>=1},
+  {id:'s3',n:'Échauffé',ic:'🔥',d:'Série de 3 jours',c:p=>p.streak.best>=3},
+  {id:'s7',n:'En feu',ic:'🔥',d:'Série de 7 jours',c:p=>p.streak.best>=7},
+  {id:'s14',n:'Brasier',ic:'🌋',d:'Série de 14 jours',c:p=>p.streak.best>=14},
+  {id:'s30',n:'Inarrêtable',ic:'☄️',d:'Série de 30 jours',c:p=>p.streak.best>=30},
+  {id:'q100',n:'Centurion',ic:'💪',d:'100 questions',c:p=>p.totals.q>=100},
+  {id:'q500',n:'Machine',ic:'🤖',d:'500 questions',c:p=>p.totals.q>=500},
+  {id:'q2000',n:'Cerveau géant',ic:'🧠',d:'2 000 questions',c:p=>p.totals.q>=2000},
+  {id:'c10',n:'Combo ×10',ic:'⚡',d:'10 bonnes réponses d\'affilée',c:p=>p.records.combo>=10},
+  {id:'c25',n:'Combo ×25',ic:'🌩️',d:'25 bonnes réponses d\'affilée',c:p=>p.records.combo>=25},
+  {id:'perfect',n:'Sans faute',ic:'💎',d:'100 % sur une partie (10+ questions)',c:p=>p.flags&&p.flags.perfect},
+  {id:'speed',n:'Éclair',ic:'🏎️',d:'Moins de 2,5 s de moyenne sur une partie',c:p=>p.flags&&p.flags.speedy},
+  {id:'l5',n:'Niveau 5',ic:'🥉',d:'Atteins le niveau 5',c:p=>levelOf(p.xp).lvl>=5},
+  {id:'l10',n:'Niveau 10',ic:'🥈',d:'Atteins le niveau 10',c:p=>levelOf(p.xp).lvl>=10},
+  {id:'l20',n:'Niveau 20',ic:'🥇',d:'Atteins le niveau 20',c:p=>levelOf(p.xp).lvl>=20},
+  {id:'l30',n:'Légende',ic:'👑',d:'Atteins le niveau 30',c:p=>levelOf(p.xp).lvl>=30},
+  {id:'m300',n:'Marathonien',ic:'🏃',d:'Termine un marathon (5 min)',c:p=>p.flags&&p.flags.marathon},
+  {id:'daily5',n:'Assidu',ic:'📅',d:'5 défis du jour réussis',c:p=>(p.flags&&p.flags.dailyCount||0)>=5},
+  {id:'xp1000',n:'1 000 XP',ic:'⭐',d:'Cumule 1 000 XP',c:p=>p.xp>=1000},
+  {id:'xp5000',n:'5 000 XP',ic:'🌟',d:'Cumule 5 000 XP',c:p=>p.xp>=5000},
+  {id:'allsk',n:'Explorateur',ic:'🗺️',d:'Débloque toutes les compétences',c:p=>unlockedSkills(p).length>=SKILL_IDS.length}
+];
+function checkBadges(p){
+  const news=[];
+  BADGES.forEach(b=>{if(!p.badges.includes(b.id)&&b.c(p)){p.badges.push(b.id);news.push(b);}});
+  return news;
+}
+
+/* ---------------- Messages & analyses ---------------- */
+const PRAISE=['Bien joué !','Excellent !','Quel talent !','Impressionnant !','Tu gères !','Champion !','Superbe partie !','Continue comme ça !'];
+const CHEER=['Pas grave, on apprend en se trompant !','Tu feras mieux la prochaine fois !','Chaque partie te rend plus fort !','L\'entraînement paie toujours !'];
+function sessionInsights(p,res){
+  const out=[];
+  // vitesse vs sessions précédentes
+  const prev=p.history.slice(0,-1).slice(-5).filter(h=>h.avg>0);
+  if(prev.length>=2&&res.avg>0){
+    const pa=mean(prev.map(h=>h.avg));
+    const gain=Math.round((1-res.avg/pa)*100);
+    if(gain>=8)out.push({ic:'⚡',t:'Tu réponds <b>'+gain+' % plus vite</b> que sur tes dernières parties !'});
+    else if(gain<=-15)out.push({ic:'🐢',t:'Un peu plus lent que d\'habitude — la fatigue, sûrement. Reviens demain !'});
+  }
+  // notion difficile de la session
+  let worst=null,wAcc=1;
+  Object.entries(res.perSkill).forEach(([id,s])=>{
+    if(s.q>=3){const acc=s.ok/s.q;if(acc<wAcc){wAcc=acc;worst=id;}}
+  });
+  if(worst&&wAcc<0.65)out.push({ic:'🔍',t:'Les <b>'+SKILLS[worst].name.toLowerCase()+'</b> résistent encore… je vais te les proposer plus souvent pour les dompter.'});
+  // notion forte
+  let best=null,bAcc=0;
+  Object.entries(res.perSkill).forEach(([id,s])=>{
+    if(s.q>=3){const acc=s.ok/s.q;if(acc>bAcc){bAcc=acc;best=id;}}
+  });
+  if(best&&bAcc>=0.9&&best!==worst)out.push({ic:'💪',t:'Les <b>'+SKILLS[best].name.toLowerCase()+'</b>, c\'est du solide. La difficulté monte d\'un cran !'});
+  if(res.acc>=0.9&&res.q>=10)out.push({ic:'🎯',t:'Précision de <b>'+Math.round(res.acc*100)+' %</b> — chirurgical !'});
+  const st=streakShown(p);
+  if(st>=3)out.push({ic:'🔥',t:'Série de <b>'+st+' jours</b> — ne lâche rien !'});
+  return out.slice(0,3);
+}
+function parentRecos(p){
+  const out=[];const{best,worst}=bestWorstSkills(p);
+  if(worst){const acc=Math.round(recentAcc(p.skills[worst])*100);
+    out.push({ic:'🎯',t:'Point faible : <b>'+SKILLS[worst].name+'</b> ('+acc+' % de réussite récente). L\'app les propose déjà plus souvent — un entraînement ciblé de 2 min par jour accélérera les progrès.'});}
+  if(best)out.push({ic:'💪',t:'Point fort : <b>'+SKILLS[best].name+'</b>. La difficulté augmente automatiquement pour maintenir le défi.'});
+  const st=streakShown(p);
+  if(!streakAlive(p)||st===0)out.push({ic:'📅',t:'Pas encore joué aujourd\'hui — une session de 2 minutes suffit pour entretenir la série.'});
+  else if(st>=3)out.push({ic:'🔥',t:'Belle régularité ('+st+' jours d\'affilée). La constance est le meilleur prédicteur de progrès en calcul mental.'});
+  const s7=p.history.filter(h=>dayDiff(h.day,todayKey())<7);
+  const mins=Math.round(s7.reduce((a,h)=>a+h.dur,0)/60000);
+  if(mins>0)out.push({ic:'⏱️',t:'<b>'+mins+' min</b> de jeu sur les 7 derniers jours ('+s7.length+' parties). L\'idéal : 5 à 10 min par jour.'});
+  return out;
+}
+
+/* ---------------- Navigation ---------------- */
+const App={pid:null,screen:null,game:null,lastRes:null};
+function show(id,nav){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $('#scr-'+id).classList.add('active');
+  App.screen=id;
+  const n=$('#nav');
+  if(nav){n.classList.add('show');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));}
+  else n.classList.remove('show');
+  $('#scr-'+id).scrollTop=0;
+}
+$$('#nav button').forEach(b=>b.addEventListener('click',()=>{Snd.init();go(b.dataset.nav);}));
+function go(id){
+  if(id==='home')renderHome();
+  else if(id==='stats')renderStats();
+  else if(id==='badges')renderBadges();
+  else if(id==='family')renderFamily();
+}
+function toast(html,ms=2600){
+  const t=$('#toast');t.innerHTML=html;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms);
+}
+function openModal(html){$('#modal-body').innerHTML=html;$('#modal').classList.add('show');}
+function closeModal(){$('#modal').classList.remove('show');}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function confettiRain(n=60){
+  const colors=['#ffc800','#58cc02','#1cb0f6','#ce82ff','#ff4b4b','#ff9600'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=pick(colors);
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s';
+    c.style.animationDelay=(Math.random()*.7)+'s';
+    c.style.borderRadius=Math.random()>.5?'50%':'2px';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4200);
+  }
+}
+
+/* ---------------- Moteur de jeu ---------------- */
+const FORMATS={
+  s30:{dur:30,label:'Éclair',ic:'⚡',bonus:8},
+  s60:{dur:60,label:'Sprint',ic:'🏃',bonus:15},
+  s120:{dur:120,label:'Course',ic:'🚴',bonus:25},
+  s300:{dur:300,label:'Marathon',ic:'🏔️',bonus:45},
+  daily:{dur:90,label:'Défi du jour',ic:'🗓️',bonus:35},
+  train:{dur:60,label:'Ciblé',ic:'🎯',bonus:12}
+};
+function startGame(fmt,opts={}){
+  Snd.init();
+  const p=P();
+  const pool=opts.skill?[opts.skill]:unlockedSkills(p);
+  const rng=fmt==='daily'?mulberry32(hashStr(todayKey()+'defi')):null;
+  App.game={fmt,pool,rng,opts,
+    dur:FORMATS[fmt].dur*1000,left:FORMATS[fmt].dur*1000,
+    score:0,combo:0,maxCombo:0,mult:1,
+    q:0,ok:0,answers:[],perSkill:{},
+    cur:null,input:'',t0:0,lastSkill:null,over:false,locked:true};
+  renderGameShell();
+  show('game');
+  // compte à rebours
+  const cd=$('#count');cd.classList.remove('hidden');
+  const steps=['3','2','1','GO !'];let i=0;
+  cd.innerHTML='<span>'+steps[0]+'</span>';Snd.tick();
+  const iv=setInterval(()=>{
+    i++;
+    if(i<steps.length){cd.innerHTML='<span>'+steps[i]+'</span>';i<3?Snd.tick():Snd.ok();}
+    else{clearInterval(iv);cd.classList.add('hidden');App.game.locked=false;App.game.tStart=performance.now();nextQuestion();tickLoop();}
+  },650);
+}
+function renderGameShell(){
+  const g=App.game;
+  $('#scr-game').innerHTML=
+    '<div class="gtop"><button class="gquit" id="gquit">✕</button>'+
+    '<div class="timerwrap"><div id="timerbar"></div></div><div id="gtime"></div></div>'+
+    '<div class="gscore-row"><div id="gscore">0</div><div id="gcombo">🔥 ×<span id="gcombon"></span></div></div>'+
+    '<div class="garea"><div id="gskill"></div><div id="gq"></div><div id="ganswer"></div><div id="gcorr"></div><div id="count" class="hidden"></div></div>'+
+    '<div id="inputzone"></div>';
+  $('#gquit').addEventListener('click',()=>endGame(true));
+}
+function tickLoop(){
+  const g=App.game;if(!g||g.over)return;
+  const el=performance.now()-g.tStart;
+  g.left=Math.max(0,g.dur-el);
+  const pct=g.left/g.dur*100;
+  const bar=$('#timerbar');
+  bar.style.width=pct+'%';
+  bar.className=pct<15?'danger':pct<35?'warn':'';
+  bar.id='timerbar';
+  $('#gtime').textContent=Math.ceil(g.left/1000)+' s';
+  if(g.left<=0){endGame(false);return;}
+  requestAnimationFrame(tickLoop);
+}
+function nextQuestion(){
+  const g=App.game;if(!g||g.over)return;
+  g.cur=makeQuestion(P(),g.pool,g.rng);
+  g.lastSkill=g.cur.skill;
+  g.input='';g.t0=performance.now();
+  $('#gskill').textContent=SKILLS[g.cur.skill].emoji+' '+SKILLS[g.cur.skill].name;
+  const gq=$('#gq');gq.innerHTML=g.cur.q;gq.classList.remove('in');void gq.offsetWidth;gq.classList.add('in');
+  $('#gcorr').innerHTML='';
+  renderInput();
+}
+function renderInput(){
+  const g=App.game,z=$('#inputzone');
+  if(g.cur.type==='choice'){
+    $('#ganswer').innerHTML='';
+    z.innerHTML='<div id="choices">'+g.cur.choices.map((c,i)=>'<button data-v="'+i+'">'+c+'</button>').join('')+'</div>';
+    $$('#choices button').forEach(b=>b.addEventListener('click',()=>{if(g.locked)return;submit(Number(b.dataset.v),b);}));
+  }else{
+    $('#ganswer').innerHTML='<span class="cur"></span>';
+    z.innerHTML='<div id="pad">'+
+      [1,2,3,4,5,6,7,8,9].map(n=>'<button data-k="'+n+'">'+n+'</button>').join('')+
+      '<button data-k="del" class="del">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">✓</button></div>';
+    $$('#pad button').forEach(b=>b.addEventListener('click',()=>{if(g.locked)return;key(b.dataset.k);}));
+  }
+}
+function key(k){
+  const g=App.game;if(!g||g.over||g.cur.type!=='num')return;
+  if(k==='del'){g.input=g.input.slice(0,-1);}
+  else if(k==='ok'){if(g.input!=='')submit(Number(g.input));return;}
+  else{if(g.input.length<7){g.input+=k;Snd.tick();}}
+  $('#ganswer').innerHTML=esc(g.input.split('').map(d=>d).join(''))+'<span class="cur"></span>';
+}
+document.addEventListener('keydown',e=>{
+  if(App.screen!=='game'||!App.game||App.game.locked)return;
+  if(/^[1-4]$/.test(e.key)&&App.game.cur&&App.game.cur.type==='choice'){const cb=document.querySelectorAll('#choices button')[Number(e.key)-1];if(cb)cb.click();return;}
+  if(/^[0-9]$/.test(e.key))key(e.key);
+  else if(e.key==='Backspace')key('del');
+  else if(e.key==='Enter')key('ok');
+});
+function submit(val,choiceBtn){
+  const g=App.game;if(g.locked||g.over)return;
+  const t=performance.now()-g.t0;
+  const ok=g.cur.type==='choice'?val===g.cur.ci:val===g.cur.a;
+  const p=P(),sk=skillState(p,g.cur.skill);
+  // stats compétence
+  sk.attempts++;sk.timeMs+=t;if(ok)sk.correct++;
+  sk.recent.push({ok,t:Math.round(t)});if(sk.recent.length>12)sk.recent.shift();
+  updateRating(sk,ok,t,SKILLS[g.cur.skill].target);
+  // stats session
+  g.q++;if(ok)g.ok++;
+  if(!g.perSkill[g.cur.skill])g.perSkill[g.cur.skill]={q:0,ok:0,t:0};
+  const ps=g.perSkill[g.cur.skill];ps.q++;ps.t+=t;if(ok)ps.ok++;
+  g.answers.push({s:g.cur.skill,ok,t:Math.round(t)});
+  if(ok){
+    g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
+    g.mult=g.combo>=20?4:g.combo>=10?3:g.combo>=5?2:1;
+    const speedB=t<1500?5:t<3000?3:t<5000?1:0;
+    const pts=(10+speedB)*g.mult;
+    g.score+=pts;
+    $('#gscore').textContent=fmtN(g.score);
+    flyPoints('+'+pts);
+    const co=$('#gcombo');
+    if(g.combo>=3){co.classList.add('on');$('#gcombon').textContent=g.combo;co.classList.remove('bump');void co.offsetWidth;co.classList.add('bump');}
+    if(g.combo===5||g.combo===10||g.combo===20){Snd.combo(g.combo);toast('🔥 Combo ×'+g.combo+' ! Multiplicateur ×'+g.mult,1400);}
+    else Snd.ok();
+    buzz(15);
+    $('#gq').classList.remove('flash-ok');void $('#gq').offsetWidth;$('#gq').classList.add('flash-ok');
+    if(choiceBtn)choiceBtn.classList.add('right');
+    g.locked=true;setTimeout(()=>{g.locked=false;nextQuestion();},ok&&t<800?200:330);
+  }else{
+    g.combo=0;g.mult=1;$('#gcombo').classList.remove('on');
+    Snd.bad();buzz([60,40,60]);
+    $('#gq').classList.remove('shake');void $('#gq').offsetWidth;$('#gq').classList.add('shake');
+    $('#gcorr').innerHTML='La réponse était <b>'+(g.cur.type==='choice'?g.cur.choices[g.cur.ci]:fmtN(g.cur.a))+'</b>';
+    if(choiceBtn){choiceBtn.classList.add('wrong');
+      $$('#choices button').forEach(b=>{if(Number(b.dataset.v)===g.cur.ci)b.classList.add('right');});}
+    g.locked=true;setTimeout(()=>{g.locked=false;nextQuestion();},1250);
+  }
+}
+function flyPoints(txt){
+  const area=$('.garea');const f=document.createElement('div');
+  f.className='fly';f.textContent=txt;
+  f.style.left=(35+Math.random()*30)+'%';f.style.top='18%';
+  area.appendChild(f);setTimeout(()=>f.remove(),850);
+}
+
+/* ---------------- Fin de partie ---------------- */
+function endGame(aborted){
+  const g=App.game;if(!g||g.over)return;g.over=true;
+  const p=P();
+  if(aborted&&g.q<3){App.game=null;renderHome();return;} // abandon précoce : rien n'est compté
+  const dur=Math.min(g.dur,performance.now()-(g.tStart||performance.now()));
+  const okT=g.answers.filter(a=>a.ok).map(a=>a.t);
+  const avg=okT.length?mean(okT):0;
+  const acc=g.q?g.ok/g.q:0;
+  // XP
+  let xp=g.ok*3+Math.floor(g.score/25);
+  if(!aborted)xp+=FORMATS[g.fmt].bonus;
+  if(acc>=0.9&&g.q>=10)xp+=10;
+  const lvlBefore=levelOf(p.xp).lvl;
+  p.xp+=xp;
+  const lvlAfter=levelOf(p.xp).lvl;
+  // totaux
+  p.totals.sessions++;p.totals.timeMs+=dur;p.totals.q+=g.q;p.totals.ok+=g.ok;
+  // semaine
+  if(p.week.id!==weekKey()){p.week={id:weekKey(),xp:0};}
+  p.week.xp+=xp;
+  // records
+  const recs=[];
+  if(g.fmt in p.records&&g.score>p.records[g.fmt]&&!aborted){p.records[g.fmt]=g.score;recs.push('score');}
+  if(g.maxCombo>p.records.combo){p.records.combo=g.maxCombo;recs.push('combo');}
+  if(g.q>=10&&avg>0&&(p.records.speed===null||avg<p.records.speed)){p.records.speed=Math.round(avg);recs.push('vitesse');}
+  // flags badges
+  p.flags=p.flags||{};
+  if(acc===1&&g.q>=10)p.flags.perfect=true;
+  if(avg>0&&avg<2500&&g.q>=10)p.flags.speedy=true;
+  if(g.fmt==='s300'&&!aborted)p.flags.marathon=true;
+  // défi du jour
+  if(g.fmt==='daily'&&!aborted){
+    p.daily={day:todayKey(),done:true,score:g.score};
+    p.flags.dailyCount=(p.flags.dailyCount||0)+1;
+  }
+  // série
+  const streakUp=touchStreak(p);
+  // quête
+  ensureQuest(p,App.pid);
+  questProgress(p,{q:g.q,ok:g.ok,combo:g.maxCombo,xp,sess:1});
+  // historique
+  const perSkill={};Object.entries(g.perSkill).forEach(([id,s])=>{perSkill[id]={q:s.q,ok:s.ok,t:Math.round(s.t)};});
+  p.history.push({day:todayKey(),fmt:g.fmt,score:g.score,xp,q:g.q,ok:g.ok,avg:Math.round(avg),dur:Math.round(dur),perSkill});
+  if(p.history.length>300)p.history=p.history.slice(-300);
+  // badges
+  const newBadges=checkBadges(p);
+  save();
+  App.lastRes={score:g.score,xp,q:g.q,ok:g.ok,acc,avg,maxCombo:g.maxCombo,fmt:g.fmt,perSkill,recs,newBadges,lvlBefore,lvlAfter,streakUp,aborted,opts:g.opts};
+  App.game=null;
+  renderResults();
+}
+
+/* ---------------- Écran : choix du profil ---------------- */
+function renderProfiles(){
+  App.pid=null;
+  const cards=Object.entries(DB.profiles).map(([id,p])=>{
+    const L=levelOf(p.xp);const st=streakShown(p);
+    return '<div class="pcard" data-p="'+id+'">'+
+      '<div class="avatar">'+p.avatar+'</div>'+
+      '<div><div class="pname">'+esc(p.name)+'</div>'+
+      '<div class="pmeta">Niveau '+L.lvl+' · '+fmtN(p.xp)+' XP · '+(st>0?'🔥 '+st+' j':'🔥 0')+'</div></div>'+
+      '<div class="chev">›</div></div>';
+  }).join('');
+  $('#scr-profiles').innerHTML=
+    '<div class="logo">Ment<span class="zap" style="color:var(--blue)">é</span>lo</div>'+
+    '<div class="logo-sub">Le duel de l'orthographe</div>'+cards+
+    '<button class="btn ghost" id="goparent" style="margin-top:14px">👨‍👧‍👦 Espace parent</button>';
+  $$('.pcard').forEach(c=>c.addEventListener('click',()=>{Snd.init();App.pid=c.dataset.p;renderHome();}));
+  $('#goparent').addEventListener('click',()=>renderPin());
+  show('profiles');
+}
+
+/* ---------------- Écran : accueil ---------------- */
+function renderHome(){
+  const p=P();if(!p){renderProfiles();return;}
+  const L=levelOf(p.xp);
+  ensureQuest(p,App.pid);save();
+  const st=streakShown(p);
+  const qu=p.quest;
+  const qDone=qu.prog>=qu.n;
+  const dailyDone=p.daily.day===todayKey()&&p.daily.done;
+  const o=OTHER();const oName=o.name;
+  const myWeek=p.week.id===weekKey()?p.week.xp:0;
+  const otWeek=o.week.id===weekKey()?o.week.xp:0;
+  $('#scr-home').innerHTML=
+    '<div class="hud">'+
+      '<div class="avatar" id="h-ava">'+p.avatar+'</div>'+
+      '<div style="flex:1;min-width:0">'+
+        '<div class="row"><b style="font-size:17px">'+esc(p.name)+'</b><span class="lvl-pill">Niv. '+L.lvl+'</span><span class="spacer"></span>'+
+        '<span class="stat"><span class="ic '+(st>0?'flame-hot':'flame-cold')+'">🔥</span>'+st+'</span>'+
+        '<span class="stat"><span class="ic">⭐</span>'+fmtN(p.xp)+'</span>'+
+        '<button id="h-snd" style="background:none;border:none;font-size:19px;cursor:pointer">'+(DB.sound?'🔊':'🔇')+'</button></div>'+
+        '<div class="xpbar"><div style="width:'+Math.round(L.into/L.need*100)+'%"></div></div>'+
+        '<div class="muted small" style="margin-top:3px">'+L.into+' / '+L.need+' XP avant le niveau '+(L.lvl+1)+'</div>'+
+      '</div></div>'+
+    '<div class="card quest">'+
+      '<div class="qic">'+qu.ic+'</div>'+
+      '<div style="flex:1"><b>Quête du jour</b><div class="muted" style="font-size:13px">'+qu.txt+'</div>'+
+      '<div class="qbar"><div style="width:'+Math.round(qu.prog/qu.n*100)+'%"></div></div>'+
+      '<div class="muted small" style="margin-top:3px">'+qu.prog+' / '+qu.n+'</div></div>'+
+      (qu.claimed?'<div style="font-size:26px">✅</div>':
+       '<div style="text-align:center"><div class="chest'+(qDone?' ready':'')+'" id="h-chest">🎁</div><div class="small" style="color:var(--gold)">+'+qu.reward+' XP</div></div>')+
+    '</div>'+
+    '<div class="card" style="padding:12px 16px">'+
+      '<div class="row"><span style="font-size:22px">⚔️</span><div style="flex:1"><b>Duel de la semaine</b>'+
+      '<div class="muted small">'+(myWeek>=otWeek?'Tu mènes face à '+esc(oName)+' !':esc(oName)+' est devant… rattrape-'+(oName==='Naël'?'le':'le')+' !')+'</div></div>'+
+      '<b style="color:'+(myWeek>=otWeek?'var(--gold)':'var(--txt2)')+'">'+fmtN(myWeek)+'</b><span class="muted">vs</span><b style="color:'+(otWeek>myWeek?'var(--gold)':'var(--txt2)')+'">'+fmtN(otWeek)+'</b></div>'+
+    '</div>'+
+    '<h2>Jouer</h2>'+
+    '<div class="modes">'+
+      '<button class="mode m30" data-f="s30"><div class="mic">⚡</div><div class="mname">Éclair</div><div class="msub">30 secondes</div></button>'+
+      '<button class="mode m60" data-f="s60"><div class="mic">🏃</div><div class="mname">Sprint</div><div class="msub">1 minute</div></button>'+
+      '<button class="mode m120" data-f="s120"><div class="mic">🚴</div><div class="mname">Course</div><div class="msub">2 minutes</div></button>'+
+      '<button class="mode m300" data-f="s300"><div class="mic">🏔️</div><div class="mname">Marathon</div><div class="msub">5 minutes</div></button>'+
+      '<button class="mode wide daily'+(dailyDone?' done':'')+'" data-f="daily" '+(dailyDone?'disabled':'')+'>'+
+        '<div class="mic">🗓️</div><div><div class="mname">Défi du jour</div><div class="msub">'+(dailyDone?'Réussi ! Score : '+fmtN(p.daily.score)+' — reviens demain':'Le même défi pour toute la famille · 1 essai')+'</div></div>'+
+        (dailyDone?'':'<div class="badge-dot">+35 XP</div>')+'</button>'+
+      '<button class="mode wide train" data-f="train"><div class="mic">🎯</div><div><div class="mname">Entraînement ciblé</div><div class="msub">Choisis une compétence à travailler</div></div></button>'+
+    '</div>'+
+    '<button class="btn ghost sm" id="h-switch" style="margin:16px auto 0;display:block">Changer de joueur</button>';
+  $('#h-ava').addEventListener('click',avatarPicker);
+  $('#h-snd').addEventListener('click',e=>{DB.sound=!DB.sound;save();e.target.textContent=DB.sound?'🔊':'🔇';Snd.init();Snd.ok();});
+  $('#h-switch').addEventListener('click',renderProfiles);
+  $$('.mode').forEach(m=>m.addEventListener('click',()=>{
+    const f=m.dataset.f;
+    if(f==='train')renderTrain();
+    else startGame(f);
+  }));
+  const chest=$('#h-chest');
+  if(chest)chest.addEventListener('click',()=>{
+    if(qu.prog>=qu.n&&!qu.claimed){
+      qu.claimed=true;p.xp+=qu.reward;
+      if(p.week.id!==weekKey())p.week={id:weekKey(),xp:0};
+      p.week.xp+=qu.reward;
+      const nb=checkBadges(p);save();
+      Snd.init();Snd.chest();confettiRain(40);
+      toast('🎁 Quête accomplie ! <b>+'+qu.reward+' XP</b>');
+      nb.forEach((b,i)=>setTimeout(()=>toast(b.ic+' Nouveau badge : <b>'+b.n+'</b>'),1200+i*1500));
+      setTimeout(renderHome,600);
+    }else{
+      toast('Termine la quête pour ouvrir le coffre ! 🎁',1600);
+    }
+  });
+  show('home',true);
+}
+function avatarPicker(){
+  const p=P();
+  const emojis=['🦖','🦊','🐺','🦁','🐯','🐉','🦅','🐬','🦍','🚀','⚡','🔥','🤖','👾','🎮','🧠'];
+  openModal('<h2 style="margin-top:0">Choisis ton avatar</h2><div class="avagrid">'+
+    emojis.map(e=>'<button data-e="'+e+'" class="'+(e===p.avatar?'sel':'')+'">'+e+'</button>').join('')+'</div>');
+  $$('.avagrid button').forEach(b=>b.addEventListener('click',()=>{
+    p.avatar=b.dataset.e;save();closeModal();renderHome();
+  }));
+}
+
+/* ---------------- Écran : entraînement ciblé ---------------- */
+function renderTrain(){
+  const p=P();const unlocked=unlockedSkills(p);
+  const lvl=levelOf(p.xp).lvl;
+  $('#scr-train').innerHTML=
+    '<div class="row" style="margin-bottom:12px"><button class="gquit" id="t-back">‹</button><h1>Entraînement ciblé</h1></div>'+
+    '<div class="muted" style="margin-bottom:14px">Touche une notion : la leçon s’affiche, puis 1 minute de quiz dessus.</div>'+
+    SKILL_IDS.map(id=>{
+      const s=SKILLS[id];const un=unlocked.includes(id);
+      const sk=p.skills[id];
+      const acc=sk&&sk.attempts>=4?Math.round(recentAcc(sk)*100)+' %':'—';
+      const at=avgTimeOf(p,id);
+      return '<div class="card tap'+(un?'':' ')+'" data-s="'+(un?id:'')+'" style="display:flex;align-items:center;gap:12px;padding:13px 14px'+(un?'':';opacity:.45')+'">'+
+        '<span style="font-size:26px">'+(un?s.emoji:'🔒')+'</span>'+
+        '<div style="flex:1"><b>'+s.name+'</b><div class="muted small">'+(un?'Réussite : '+acc+(at?' · '+fmtSec(at):''):'Débloqué au niveau '+s.unlock+(lvl<s.unlock?' (tu es niveau '+lvl+')':''))+'</div></div>'+
+        (un?'<span style="color:var(--txt3);font-size:20px">›</span>':'')+'</div>';
+    }).join('');
+  $('#t-back').addEventListener('click',renderHome);
+  $$('#scr-train .card[data-s]').forEach(c=>{
+    if(c.dataset.s)c.addEventListener('click',()=>{const id=c.dataset.s;openModal(LESSONS[id]+'<button class="btn" id="go-lsn" style="margin-top:10px">Compris, je joue !</button>');const gb=document.getElementById('go-lsn');if(gb)gb.addEventListener('click',()=>{closeModal();startGame('train',{skill:id});});});
+  });
+  show('train');
+}
+
+/* ---------------- Écran : résultats ---------------- */
+function renderResults(){
+  const r=App.lastRes,p=P();
+  const F=FORMATS[r.fmt];
+  const insights=sessionInsights(p,r);
+  const msg=r.acc>=0.7?pick(PRAISE):pick(CHEER);
+  let html='<div class="res-hero"><div class="lbl">'+F.ic+' '+F.label+(r.opts&&r.opts.skill?' · '+SKILLS[r.opts.skill].name:'')+'</div>'+
+    '<div class="big" id="r-score">0</div><div class="lbl">points</div></div>'+
+    '<div class="res-msg">'+esc(msg)+'</div>';
+  if(r.recs.length)html+='<div class="record-banner">🏆 NOUVEAU RECORD '+({score:'DE SCORE',combo:'DE COMBO',vitesse:'DE VITESSE'})[r.recs[0]]+' !</div>';
+  if(r.lvlAfter>r.lvlBefore){
+    const newSk=SKILL_IDS.filter(id=>SKILLS[id].unlock>r.lvlBefore&&SKILLS[id].unlock<=r.lvlAfter);
+    html+='<div class="lvlup-banner">🎉 NIVEAU '+r.lvlAfter+' !'+(newSk.length?'<div style="font-size:13px;margin-top:4px;font-weight:800">Débloqué : '+newSk.map(id=>SKILLS[id].emoji+' '+SKILLS[id].name).join(' · ')+'</div>':'')+'</div>';
+  }
+  if(r.streakUp)html+='<div class="record-banner" style="background:linear-gradient(135deg,#ff9600,#ff4b4b);color:#fff">🔥 Série : '+streakShown(p)+' jour'+(streakShown(p)>1?'s':'')+' d\'affilée !</div>';
+  html+='<div class="res-grid">'+
+    '<div class="res-stat"><div class="v" style="color:var(--gold)">+'+r.xp+'</div><div class="k">XP</div></div>'+
+    '<div class="res-stat"><div class="v" style="color:var(--green)">'+r.ok+'/'+r.q+'</div><div class="k">réussites</div></div>'+
+    '<div class="res-stat"><div class="v" style="color:var(--blue)">'+(r.avg?fmtSec(r.avg):'—')+'</div><div class="k">temps moyen</div></div>'+
+    '<div class="res-stat"><div class="v">'+Math.round(r.acc*100)+' %</div><div class="k">précision</div></div>'+
+    '<div class="res-stat"><div class="v" style="color:var(--orange)">×'+r.maxCombo+'</div><div class="k">meilleur combo</div></div>'+
+    '<div class="res-stat"><div class="v" style="color:var(--purple)">'+levelOf(p.xp).lvl+'</div><div class="k">niveau</div></div>'+
+  '</div>';
+  insights.forEach(i=>html+='<div class="insight"><span class="iic">'+i.ic+'</span><div>'+i.t+'</div></div>');
+  if(r.newBadges.length)html+='<div class="insight" style="border-color:var(--gold)"><span class="iic">🏅</span><div>Nouveau badge : <b>'+r.newBadges.map(b=>b.ic+' '+b.n).join(', ')+'</b> !</div></div>';
+  html+='<div style="margin-top:14px">'+
+    (r.fmt!=='daily'?'<button class="btn" id="r-again">Encore une ! 🔥</button>':'<button class="btn" id="r-again2">Une autre partie 🔥</button>')+
+    '<button class="btn ghost" id="r-home" style="margin-top:10px">Accueil</button></div>';
+  $('#scr-results').innerHTML=html;
+  const again=$('#r-again');
+  if(again)again.addEventListener('click',()=>startGame(r.fmt,r.opts));
+  const again2=$('#r-again2');
+  if(again2)again2.addEventListener('click',()=>startGame('s60'));
+  $('#r-home').addEventListener('click',renderHome);
+  show('results');
+  // score qui grimpe
+  const target=r.score;const el=$('#r-score');const t0=performance.now();
+  (function anim(){const k=clamp((performance.now()-t0)/800,0,1);el.textContent=fmtN(Math.round(target*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(anim);})();
+  if(r.recs.length||r.lvlAfter>r.lvlBefore){Snd.record();confettiRain(80);}
+  else if(r.acc>=0.7)Snd.fanfare();
+  if(r.newBadges.length)r.newBadges.forEach((b,i)=>setTimeout(()=>toast(b.ic+' Nouveau badge : <b>'+b.n+'</b>'),1500+i*1600));
+}
+
+/* ---------------- Graphiques (canvas) ---------------- */
+function setupCanvas(c,h){
+  const dpr=window.devicePixelRatio||1;
+  const w=c.clientWidth||c.parentElement.clientWidth||320;
+  c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';
+  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+  return{ctx,w,h};
+}
+function lineChart(c,data,color){
+  if(data.length<2){c.style.display='none';const nc=c.parentElement.querySelector('.nochart');if(nc)nc.classList.remove('hidden');return;}
+  const{ctx,w,h}=setupCanvas(c,150);
+  const pad={l:6,r:6,t:12,b:6};
+  const min=Math.min(...data),max=Math.max(...data);
+  const range=max-min||1;
+  const X=i=>pad.l+i*(w-pad.l-pad.r)/(data.length-1);
+  const Y=v=>h-pad.b-(v-min)/range*(h-pad.t-pad.b);
+  // remplissage
+  ctx.beginPath();ctx.moveTo(X(0),h-pad.b);
+  data.forEach((v,i)=>ctx.lineTo(X(i),Y(v)));
+  ctx.lineTo(X(data.length-1),h-pad.b);ctx.closePath();
+  const gr=ctx.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,color+'55');gr.addColorStop(1,color+'00');
+  ctx.fillStyle=gr;ctx.fill();
+  // ligne
+  ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();
+  // points
+  data.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),3.5,0,7);ctx.fillStyle=color;ctx.fill();});
+}
+function barChart(c,labels,values,color,maxV){
+  const{ctx,w,h}=setupCanvas(c,130);
+  const n=values.length;const bw=Math.min(34,(w-20)/n*0.62);
+  const max=maxV||Math.max(...values,1);
+  values.forEach((v,i)=>{
+    const x=10+(i+0.5)*(w-20)/n;
+    const bh=Math.max(3,v/max*(h-38));
+    ctx.fillStyle=v>0?color:'#37464f';
+    ctx.beginPath();ctx.roundRect(x-bw/2,h-24-bh,bw,bh,5);ctx.fill();
+    ctx.fillStyle='#8fa6b1';ctx.font='800 10px system-ui';ctx.textAlign='center';
+    ctx.fillText(labels[i],x,h-9);
+    if(v>0){ctx.fillStyle='#f1f7fb';ctx.fillText(String(v),x,h-30-bh);}
+  });
+}
+
+/* ---------------- Écran : statistiques ---------------- */
+function renderStats(){
+  const p=P();
+  const si=speedIndex(p),pi=precIndex(p),gi=globalIndex(p);
+  const ring=(v,color)=>v===null?'<div class="ring" style="color:var(--txt3)">—</div>':'<div class="ring" style="color:'+color+'">'+v+'</div>';
+  const{best,worst}=bestWorstSkills(p);
+  let html='<h1>Statistiques</h1><div class="muted" style="margin-bottom:14px">'+esc(p.name)+' · '+p.totals.sessions+' parties · '+fmtT(p.totals.timeMs)+' de jeu</div>'+
+    '<div class="idx-row">'+
+    '<div class="idx">'+ring(si,'var(--blue)')+'<div class="k">Indice vitesse</div></div>'+
+    '<div class="idx">'+ring(pi,'var(--green)')+'<div class="k">Indice précision</div></div>'+
+    '<div class="idx" style="border-color:var(--gold)">'+ring(gi,'var(--gold)')+'<div class="k">Score global</div></div>'+
+    '</div>';
+  if(best||worst){
+    html+='<div class="res-grid" style="grid-template-columns:1fr 1fr">';
+    if(best)html+='<div class="res-stat" style="border-color:var(--green)"><div class="v">'+SKILLS[best].emoji+'</div><div class="k">Point fort<br><b style="color:var(--txt)">'+SKILLS[best].name+'</b></div></div>';
+    if(worst)html+='<div class="res-stat" style="border-color:var(--red)"><div class="v">'+SKILLS[worst].emoji+'</div><div class="k">À travailler<br><b style="color:var(--txt)">'+SKILLS[worst].name+'</b></div></div>';
+    html+='</div>';
+  }
+  // évolution du score
+  const hist=p.history.slice(-20);
+  html+='<h2>Évolution du score</h2><div class="card"><canvas id="ch-score"></canvas><div class="nochart muted center hidden" style="padding:20px 0">Joue au moins 2 parties pour voir ta courbe 📈</div></div>';
+  html+='<h2>Temps de réponse (moyenne)</h2><div class="card"><canvas id="ch-time"></canvas><div class="nochart muted center hidden" style="padding:20px 0">Pas encore assez de données ⏱️</div></div>';
+  // par compétence
+  html+='<h2>Par compétence</h2><div class="card">';
+  const unlocked=unlockedSkills(p);
+  let any=false;
+  SKILL_IDS.forEach(id=>{
+    const sk=p.skills[id];const s=SKILLS[id];
+    if(!unlocked.includes(id)){
+      html+='<div class="skillrow"><div class="top"><span style="opacity:.5">🔒 '+s.name+'</span><span class="t">niveau '+s.unlock+'</span></div></div>';
+      return;
+    }
+    if(!sk||!sk.attempts){
+      html+='<div class="skillrow"><div class="top"><span>'+s.emoji+' '+s.name+'</span><span class="t">pas encore jouée</span></div><div class="sbar"></div></div>';
+      return;
+    }
+    any=true;
+    const acc=Math.round(sk.correct/sk.attempts*100);
+    const at=avgTimeOf(p,id);
+    html+='<div class="skillrow"><div class="top"><span>'+s.emoji+' '+s.name+'</span><span class="t">'+acc+' % · '+(at?fmtSec(at):'—')+' · difficulté '+Math.round(sk.rating)+'/100</span></div>'+
+      '<div class="sbar"><div style="width:'+acc+'%;background:'+s.color+'"></div></div></div>';
+  });
+  html+='</div>';
+  // records
+  html+='<h2>Records</h2><div class="res-grid">'+
+    '<div class="res-stat"><div class="v">'+fmtN(p.records.s30)+'</div><div class="k">⚡ Éclair</div></div>'+
+    '<div class="res-stat"><div class="v">'+fmtN(p.records.s60)+'</div><div class="k">🏃 Sprint</div></div>'+
+    '<div class="res-stat"><div class="v">'+fmtN(p.records.s120)+'</div><div class="k">🚴 Course</div></div>'+
+    '<div class="res-stat"><div class="v">'+fmtN(p.records.s300)+'</div><div class="k">🏔️ Marathon</div></div>'+
+    '<div class="res-stat"><div class="v">×'+p.records.combo+'</div><div class="k">🔥 Combo</div></div>'+
+    '<div class="res-stat"><div class="v">'+(p.records.speed?fmtSec(p.records.speed):'—')+'</div><div class="k">🏎️ Vitesse</div></div>'+
+    '</div>';
+  // historique
+  const recent=p.history.slice(-8).reverse();
+  if(recent.length){
+    html+='<h2>Dernières parties</h2><div class="card">'+recent.map(h=>
+      '<div class="cmp"><span class="l">'+FORMATS[h.fmt].ic+' '+fmtN(h.score)+' pts</span><span class="m">'+h.day.slice(5).split('-').reverse().join('/')+'</span><span class="r muted">'+h.ok+'/'+h.q+' · +'+h.xp+' XP</span></div>').join('')+'</div>';
+  }
+  $('#scr-stats').innerHTML=html;
+  show('stats',true);
+  requestAnimationFrame(()=>{
+    lineChart($('#ch-score'),hist.map(h=>h.score),'#ffc800');
+    lineChart($('#ch-time'),hist.filter(h=>h.avg>0).map(h=>Math.round(h.avg/100)/10),'#1cb0f6');
+  });
+}
+
+/* ---------------- Écran : badges ---------------- */
+function renderBadges(){
+  const p=P();
+  const got=BADGES.filter(b=>p.badges.includes(b.id)).length;
+  $('#scr-badges').innerHTML='<h1>Badges</h1><div class="muted" style="margin-bottom:14px">'+got+' / '+BADGES.length+' débloqués</div>'+
+    '<div class="bgrid">'+BADGES.map(b=>{
+      const ok=p.badges.includes(b.id);
+      return '<div class="bdg'+(ok?'':' locked')+'"><div class="bic">'+b.ic+'</div><div class="bn">'+b.n+'</div><div class="bd">'+b.d+'</div></div>';
+    }).join('')+'</div>';
+  show('badges',true);
+}
+
+/* ---------------- Écran : famille ---------------- */
+function renderFamily(){
+  const a=DB.profiles.benjamin,b=DB.profiles.nael;
+  const wk=weekKey();
+  const wa=a.week.id===wk?a.week.xp:0, wb=b.week.id===wk?b.week.xp:0;
+  const la=levelOf(a.xp).lvl, lb=levelOf(b.xp).lvl;
+  const spA=speedIndex(a),spB=speedIndex(b);
+  const bestA=Math.max(a.records.s30,a.records.s60,a.records.s120,a.records.s300);
+  const bestB=Math.max(b.records.s30,b.records.s60,b.records.s120,b.records.s300);
+  const giA=globalIndex(a),giB=globalIndex(b);
+  const maxW=Math.max(wa,wb,1);
+  const row=(label,va,vb,fa,fb,hi)=>{ // hi: plus grand gagne (true) / plus petit gagne (false) / null
+    let ca='',cb='';
+    if(hi!==null&&va!==null&&vb!==null&&va!==vb){
+      const aw=hi?va>vb:va<vb;
+      ca=aw?' win':'';cb=aw?'':' win';
+    }
+    return '<div class="cmp"><span class="l'+ca+'">'+(fa||'—')+'</span><span class="m">'+label+'</span><span class="r'+cb+'">'+(fb||'—')+'</span></div>';
+  };
+  const leader=wa===wb?null:(wa>wb?'benjamin':'nael');
+  $('#scr-family').innerHTML=
+    '<h1>Famille</h1><div class="muted" style="margin-bottom:10px">Le duel Benjamin vs Naël</div>'+
+    '<div class="vs-head">'+
+      '<div class="vs-p"><div class="avatar">'+a.avatar+'</div><div class="n">'+esc(a.name)+' '+(leader==='benjamin'?'<span class="crown">👑</span>':'')+'</div></div>'+
+      '<div class="vs-x">VS</div>'+
+      '<div class="vs-p"><div class="avatar">'+b.avatar+'</div><div class="n">'+esc(b.name)+' '+(leader==='nael'?'<span class="crown">👑</span>':'')+'</div></div>'+
+    '</div>'+
+    '<div class="card"><b>⚔️ Classement de la semaine</b><div class="muted small" style="margin-bottom:8px">XP gagnés depuis lundi — remise à zéro chaque semaine</div>'+
+      '<div class="row"><span style="min-width:76px">'+esc(a.name)+'</span><div class="wk-bar" style="flex:1"><div style="width:'+Math.round(wa/maxW*100)+'%;background:var(--blue)"></div></div><b style="min-width:52px;text-align:right">'+fmtN(wa)+'</b></div>'+
+      '<div class="row" style="margin-top:7px"><span style="min-width:76px">'+esc(b.name)+'</span><div class="wk-bar" style="flex:1"><div style="width:'+Math.round(wb/maxW*100)+'%;background:var(--orange)"></div></div><b style="min-width:52px;text-align:right">'+fmtN(wb)+'</b></div>'+
+      '<div class="muted small center" style="margin-top:10px">'+(leader?'👑 '+esc(DB.profiles[leader].name)+' mène de '+fmtN(Math.abs(wa-wb))+' XP':'Égalité parfaite !')+'</div>'+
+    '</div>'+
+    '<div class="card">'+
+      row('Niveau',la,lb,la,lb,true)+
+      row('XP total',a.xp,b.xp,fmtN(a.xp),fmtN(b.xp),true)+
+      row('Série 🔥',streakShown(a),streakShown(b),streakShown(a)+' j',streakShown(b)+' j',true)+
+      row('Meilleur score',bestA,bestB,fmtN(bestA),fmtN(bestB),true)+
+      row('Indice vitesse',spA,spB,spA,spB,true)+
+      row('Score global',giA,giB,giA,giB,true)+
+      row('Meilleur combo',a.records.combo,b.records.combo,'×'+a.records.combo,'×'+b.records.combo,true)+
+      row('Questions',a.totals.q,b.totals.q,fmtN(a.totals.q),fmtN(b.totals.q),true)+
+    '</div>'+
+    (a.daily.day===todayKey()&&a.daily.done||b.daily.day===todayKey()&&b.daily.done?
+      '<div class="card"><b>🗓️ Défi du jour</b><div style="margin-top:8px">'+
+      row('Score du défi',
+        a.daily.day===todayKey()&&a.daily.done?a.daily.score:null,
+        b.daily.day===todayKey()&&b.daily.done?b.daily.score:null,
+        a.daily.day===todayKey()&&a.daily.done?fmtN(a.daily.score):'pas joué',
+        b.daily.day===todayKey()&&b.daily.done?fmtN(b.daily.score):'pas joué',true)+'</div></div>':'')+
+    '<div class="muted small center" style="margin:8px 0 4px">Une compétition saine : chacun progresse à son rythme,<br>le duel se joue sur la régularité 🔥</div>';
+  show('family',true);
+}
+
+/* ---------------- Écran : PIN parent ---------------- */
+let pinBuf='';
+function renderPin(){
+  pinBuf='';
+  $('#scr-pin').innerHTML=
+    '<div class="row" style="margin-bottom:8px"><button class="gquit" id="pin-back">‹</button><h1>Espace parent</h1></div>'+
+    '<div class="muted center" style="margin-top:26px">Code parent (par défaut : 1234)</div>'+
+    '<div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>'+
+    '<div id="pad" style="max-width:290px;margin:0 auto;width:100%">'+
+      [1,2,3,4,5,6,7,8,9].map(n=>'<button data-k="'+n+'">'+n+'</button>').join('')+
+      '<button data-k="del" class="del">⌫</button><button data-k="0">0</button><button style="opacity:0;pointer-events:none">·</button></div>';
+  $('#pin-back').addEventListener('click',renderProfiles);
+  $$('#scr-pin #pad button').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k;if(!k)return;
+    if(k==='del')pinBuf=pinBuf.slice(0,-1);
+    else if(pinBuf.length<4)pinBuf+=k;
+    $$('#pin-dots span').forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length));
+    if(pinBuf.length===4){
+      if(pinBuf===DB.pin){Snd.init();Snd.ok();renderParent();}
+      else{Snd.init();Snd.bad();buzz([60,40,60]);$('#pin-dots').classList.add('shake');pinBuf='';
+        setTimeout(()=>{$('#pin-dots').classList.remove('shake');$$('#pin-dots span').forEach(d=>d.classList.remove('on'));},450);}
+    }
+  }));
+  show('pin');
+}
+
+/* ---------------- Écran : parent ---------------- */
+function renderParent(){
+  const kids=['benjamin','nael'];
+  let html='<div class="row" style="margin-bottom:12px"><button class="gquit" id="pa-back">‹</button><h1>Espace parent</h1></div>';
+  kids.forEach(id=>{
+    const p=DB.profiles[id];
+    const L=levelOf(p.xp);
+    const si=speedIndex(p),pi=precIndex(p),gi=globalIndex(p);
+    const{best,worst}=bestWorstSkills(p);
+    // minutes par jour, 7 derniers jours
+    const days=[];const labels=[];
+    for(let i=6;i>=0;i--){
+      const d=new Date();d.setDate(d.getDate()-i);
+      const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const ms=p.history.filter(h=>h.day===k).reduce((a,h)=>a+h.dur,0);
+      days.push(Math.round(ms/60000));
+      labels.push(['Lu','Ma','Me','Je','Ve','Sa','Di'][(d.getDay()+6)%7]);
+    }
+    const recos=parentRecos(p);
+    html+='<div class="card">'+
+      '<div class="row" style="margin-bottom:8px"><span style="font-size:30px">'+p.avatar+'</span><div><b style="font-size:18px">'+esc(p.name)+'</b>'+
+      '<div class="muted small">Niveau '+L.lvl+' · '+fmtN(p.xp)+' XP · série '+streakShown(p)+' j 🔥</div></div></div>'+
+      '<div class="res-grid">'+
+        '<div class="res-stat"><div class="v">'+p.totals.sessions+'</div><div class="k">parties</div></div>'+
+        '<div class="res-stat"><div class="v">'+fmtT(p.totals.timeMs)+'</div><div class="k">temps joué</div></div>'+
+        '<div class="res-stat"><div class="v">'+fmtN(p.totals.q)+'</div><div class="k">questions</div></div>'+
+        '<div class="res-stat"><div class="v" style="color:var(--green)">'+(p.totals.q?Math.round(p.totals.ok/p.totals.q*100)+' %':'—')+'</div><div class="k">précision</div></div>'+
+        '<div class="res-stat"><div class="v" style="color:var(--blue)">'+(si??'—')+'</div><div class="k">indice vitesse</div></div>'+
+        '<div class="res-stat"><div class="v" style="color:var(--gold)">'+(gi??'—')+'</div><div class="k">score global</div></div>'+
+      '</div>'+
+      '<b class="small" style="color:var(--txt2)">MINUTES DE JEU — 7 DERNIERS JOURS</b>'+
+      '<canvas id="ch-'+id+'" style="margin:6px 0 4px"></canvas>'+
+      (best?'<div class="reco"><span class="ric">💪</span><div>Point fort : <b>'+SKILLS[best].name+'</b></div></div>':'')+
+      recos.map(r=>'<div class="reco"><span class="ric">'+r.ic+'</span><div>'+r.t+'</div></div>').join('')+
+      '</div>';
+  });
+  // comparaison rapide
+  const a=DB.profiles.benjamin,b=DB.profiles.nael;
+  html+='<div class="card"><b>Comparaison</b><div style="margin-top:6px">'+
+    '<div class="cmp"><span class="l">'+esc(a.name)+'</span><span class="m"></span><span class="r">'+esc(b.name)+'</span></div>'+
+    '<div class="cmp"><span class="l">'+fmtT(a.totals.timeMs)+'</span><span class="m">temps total</span><span class="r">'+fmtT(b.totals.timeMs)+'</span></div>'+
+    '<div class="cmp"><span class="l">'+(a.totals.q?Math.round(a.totals.ok/a.totals.q*100)+' %':'—')+'</span><span class="m">précision</span><span class="r">'+(b.totals.q?Math.round(b.totals.ok/b.totals.q*100)+' %':'—')+'</span></div>'+
+    '<div class="cmp"><span class="l">'+levelOf(a.xp).lvl+'</span><span class="m">niveau</span><span class="r">'+levelOf(b.xp).lvl+'</span></div>'+
+    '</div><div class="muted small" style="margin-top:8px">⚠️ Les indices comparent chacun à lui-même : l\'important est la progression individuelle, pas l\'écart entre frères.</div></div>';
+  html+='<div class="card"><b>Réglages</b>'+
+    '<button class="btn ghost sm" id="pa-pin" style="margin-top:10px">Changer le code parent</button>'+
+    '<button class="btn ghost sm" id="pa-reset" style="margin-top:8px;color:var(--red)">Réinitialiser un profil…</button></div>'+
+    '<button class="btn blue" id="pa-exit">Retour au jeu</button>';
+  $('#scr-parent').innerHTML=html;
+  $('#pa-back').addEventListener('click',renderProfiles);
+  $('#pa-exit').addEventListener('click',renderProfiles);
+  $('#pa-pin').addEventListener('click',()=>{
+    openModal('<h2 style="margin-top:0">Nouveau code (4 chiffres)</h2>'+
+      '<input id="npin" inputmode="numeric" maxlength="4" style="width:100%;font:inherit;font-size:26px;text-align:center;letter-spacing:8px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--txt)">'+
+      '<button class="btn" id="npin-ok" style="margin-top:14px">Enregistrer</button>');
+    $('#npin-ok').addEventListener('click',()=>{
+      const v=$('#npin').value.replace(/\D/g,'');
+      if(v.length===4){DB.pin=v;save();closeModal();toast('🔒 Code parent mis à jour');}
+    });
+  });
+  $('#pa-reset').addEventListener('click',()=>{
+    openModal('<h2 style="margin-top:0">Réinitialiser un profil</h2><div class="muted" style="margin-bottom:14px">Toute la progression sera effacée. Irréversible.</div>'+
+      '<button class="btn red" id="rz-b">Réinitialiser Benjamin</button>'+
+      '<button class="btn red" id="rz-n" style="margin-top:10px">Réinitialiser Naël</button>'+
+      '<button class="btn ghost" id="rz-x" style="margin-top:10px">Annuler</button>');
+    $('#rz-b').addEventListener('click',()=>{DB.profiles.benjamin=newProfile('Benjamin','🦖','#1cb0f6');save();closeModal();renderParent();toast('Profil Benjamin réinitialisé');});
+    $('#rz-n').addEventListener('click',()=>{DB.profiles.nael=newProfile('Naël','🦊','#ff9600');save();closeModal();renderParent();toast('Profil Naël réinitialisé');});
+    $('#rz-x').addEventListener('click',closeModal);
+  });
+  show('parent');
+  requestAnimationFrame(()=>{
+    kids.forEach(id=>{
+      const p=DB.profiles[id];
+      const days=[];const labels=[];
+      for(let i=6;i>=0;i--){
+        const d=new Date();d.setDate(d.getDate()-i);
+        const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        days.push(Math.round(p.history.filter(h=>h.day===k).reduce((a2,h)=>a2+h.dur,0)/60000));
+        labels.push(['Lu','Ma','Me','Je','Ve','Sa','Di'][(d.getDay()+6)%7]);
+      }
+      barChart($('#ch-'+id),labels,days,id==='benjamin'?'#1cb0f6':'#ff9600');
+    });
+  });
+}
+
+/* ---------------- Init ---------------- */
+load();
+document.addEventListener('touchstart',()=>Snd.init(),{once:true});
+document.addEventListener('click',()=>Snd.init(),{once:true});
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
+renderProfiles();
+</script>
+<script src="mentalo-plus.js?v=3"></script>
+</body>
+</html>
